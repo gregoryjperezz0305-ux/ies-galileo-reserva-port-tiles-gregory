@@ -1,0 +1,10 @@
+# Exclusiones de lectura para el agente (secretos, logs y cachés)
+.env
+.env.*
+!.env.example
+*-debug.log*
+.firebase/
+emulator-data/
+node_modules/
+functions/node_modules/
+dist/
