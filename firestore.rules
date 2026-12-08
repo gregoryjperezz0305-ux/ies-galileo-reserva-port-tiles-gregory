@@ -1,0 +1,15 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Regla temporal exclusiva para la prueba mínima de Fase 0 en emulador local.
+    // Se sustituirá por reglas estrictas por rol en las fases de desarrollo y seguridad.
+    match /pruebas_fase0/{docId} {
+      allow read, write: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
