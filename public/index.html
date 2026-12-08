@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prueba mínima Fase 0 · Reserva de portátiles</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 680px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+      color: #1f2937;
+    }
+    .card {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: #f9fafb;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.5rem;
+      margin-bottom: 0.75rem;
+      border: 1px solid #9ca3af;
+      border-radius: 4px;
+    }
+    button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 4px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #4b5563;
+      margin-left: 0.5rem;
+    }
+    #estado {
+      margin-top: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+    ul {
+      padding-left: 1.2rem;
+    }
+    code {
+      background: #e5e7eb;
+      padding: 0.1rem 0.3rem;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Reserva de portátiles · Prueba mínima (Fase 0)</h1>
+  <p>Conectado al emulador local de Firestore del proyecto <code>demo-reserva-portatiles</code>.</p>
+
+  <section class="card">
+    <form id="form-prueba">
+      <label for="mensaje">Mensaje de prueba para Firestore</label>
+      <input id="mensaje" name="mensaje" type="text" value="Prueba de conexión Fase 0" required maxlength="120">
+      <button type="submit">Escribir documento</button>
+      <button type="button" id="btn-leer" class="secondary">Leer documentos</button>
+    </form>
+    <p id="estado" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>Documentos en <code>pruebas_fase0</code></h2>
+    <ul id="lista-docs">
+      <li>Pulsa «Leer documentos» o escribe uno nuevo para comprobar el emulador.</li>
+    </ul>
+  </section>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      connectFirestoreEmulator,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      projectId: "demo-reserva-portatiles",
+      apiKey: "demo-api-key-solo-emulador"
+    });
+
+    const db = getFirestore(app);
+    const emulatorHost = window.location.hostname || "127.0.0.1";
+    connectFirestoreEmulator(db, emulatorHost, 8080);
+
+    const form = document.getElementById("form-prueba");
+    const inputMensaje = document.getElementById("mensaje");
+    const btnLeer = document.getElementById("btn-leer");
+    const estadoEl = document.getElementById("estado");
+    const listaEl = document.getElementById("lista-docs");
+
+    function mostrarEstado(texto, esError = false) {
+      estadoEl.textContent = texto;
+      estadoEl.style.color = esError ? "#b91c1c" : "#15803d";
+    }
+
+    async function leerDocumentos() {
+      listaEl.textContent = "";
+      try {
+        const q = query(
+          collection(db, "pruebas_fase0"),
+          orderBy("creadoEn", "desc"),
+          limit(10)
+        );
+        const snapshot = await getDocs(q);
+
+        if (snapshot.empty) {
+          const li = document.createElement("li");
+          li.textContent = "No hay documentos todavía en pruebas_fase0.";
+          listaEl.appendChild(li);
+          return;
+        }
+
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const li = document.createElement("li");
+          li.textContent = `${docSnap.id}: ${data.mensaje ?? "(sin mensaje)"}`;
+          listaEl.appendChild(li);
+        });
+      } catch (err) {
+        mostrarEstado(`Error al leer Firestore: ${err.message}`, true);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const mensaje = inputMensaje.value.trim();
+      if (!mensaje) {
+        mostrarEstado("Escribe un mensaje antes de enviar.", true);
+        return;
+      }
+
+      try {
+        const ref = await addDoc(collection(db, "pruebas_fase0"), {
+          mensaje,
+          creadoEn: serverTimestamp()
+        });
+        mostrarEstado(`Documento guardado con id: ${ref.id}`);
+        await leerDocumentos();
+      } catch (err) {
+        mostrarEstado(`Error al escribir en Firestore: ${err.message}`, true);
+      }
+    });
+
+    btnLeer.addEventListener("click", leerDocumentos);
+    leerDocumentos();
+  </script>
+</body>
+</html>
