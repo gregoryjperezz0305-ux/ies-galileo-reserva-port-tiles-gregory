@@ -6,52 +6,42 @@ import {
   importarInventarioCsvEnFirestore,
   importarUsuariosCsvEnFirestore
 } from "../inventario/repositorio";
+import { entornoSemilla } from "./entornoSemilla";
 
-const PROJECT_ID = process.env.GCLOUD_PROJECT || "demo-reserva-portatiles";
-
+// Uso: npm run seed [-- ruta/a/otro_inventario.csv]
+// Necesita los emuladores ya arrancados (npm start): los datos viven en ellos.
 async function ejecutarSemilla() {
-  if (!process.env.FIRESTORE_EMULATOR_HOST) {
-    throw new Error(
-      "FIRESTORE_EMULATOR_HOST no está definido. Ejecuta este script únicamente contra los emuladores locales."
-    );
-  }
+  const { projectId, firestoreHost } = entornoSemilla(process.env);
+  process.env.FIRESTORE_EMULATOR_HOST = firestoreHost;
+
+  await fetch(`http://${firestoreHost}/`).catch(() => {
+    throw new Error(`No hay emulador de Firestore en ${firestoreHost}. Arranca antes con: npm start`);
+  });
 
   if (getApps().length === 0) {
-    initializeApp({ projectId: PROJECT_ID });
+    initializeApp({ projectId });
   }
   const db = getFirestore();
 
-  const rutaInventario = path.resolve(__dirname, "../../../data/inventario_inicial.csv");
+  const rutaInventario = process.argv[2]
+    ? path.resolve(process.env.INIT_CWD || process.cwd(), process.argv[2])
+    : path.resolve(__dirname, "../../../data/inventario_inicial.csv");
   const rutaUsuarios = path.resolve(__dirname, "../../../datos-sinteticos/usuarios.csv");
 
-  const csvInventario = fs.readFileSync(rutaInventario, "utf8");
-  const resInventario = await importarInventarioCsvEnFirestore(db, csvInventario, {
+  const inventario = await importarInventarioCsvEnFirestore(db, fs.readFileSync(rutaInventario, "utf8"), {
     modosPorDefecto: { A: "ambos" },
     actorUid: "semilla-local"
   });
-
-  const csvUsuarios = fs.readFileSync(rutaUsuarios, "utf8");
-  const resUsuarios = await importarUsuariosCsvEnFirestore(db, csvUsuarios, "semilla-local");
-
-  console.log(
-    JSON.stringify(
-      {
-        ok: true,
-        proyecto: PROJECT_ID,
-        carrosProcesados: resInventario.carrosProcesados,
-        portatilesProcesados: resInventario.portatilesProcesados,
-        incompletosCount: resInventario.incompletos.length,
-        incompletos: resInventario.incompletos,
-        erroresCsv: resInventario.errores,
-        usuariosProcesados: resUsuarios.usuariosProcesados
-      },
-      null,
-      2
-    )
+  const usuarios = await importarUsuariosCsvEnFirestore(
+    db,
+    fs.readFileSync(rutaUsuarios, "utf8"),
+    "semilla-local"
   );
+
+  console.log(JSON.stringify({ ok: true, proyecto: projectId, ...inventario, ...usuarios }, null, 2));
 }
 
 ejecutarSemilla().catch((err) => {
-  console.error("Error ejecutando semilla de inventario:", err);
+  console.error("Error ejecutando la semilla:", err.message);
   process.exit(1);
 });

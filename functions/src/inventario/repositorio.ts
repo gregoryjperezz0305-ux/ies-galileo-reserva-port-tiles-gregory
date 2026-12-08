@@ -1,4 +1,4 @@
-import { FieldValue, Firestore } from "firebase-admin/firestore";
+import { DocumentReference, FieldValue, Firestore } from "firebase-admin/firestore";
 import { parsearInventarioCsv } from "./csv";
 import {
   Carro,
@@ -26,6 +26,27 @@ async function confirmarOperacionesEnLotes(
     trozo.forEach((op) => op(batch));
     await batch.commit();
   }
+}
+
+/**
+ * Una importación nunca modifica lo que ya existe: la aplicación manda sobre el CSV.
+ * Se usa create() para que una escritura concurrente falle en lugar de sobrescribirse.
+ */
+async function crearSiNoExisten(
+  db: Firestore,
+  documentos: Array<{ ref: DocumentReference; datos: object }>,
+  actorUid: string
+): Promise<number> {
+  if (documentos.length === 0) return 0;
+  const snaps = await db.getAll(...documentos.map((d) => d.ref));
+  const nuevos = documentos.filter((_, i) => !snaps[i].exists);
+  await confirmarOperacionesEnLotes(
+    db,
+    nuevos.map(({ ref, datos }) => (batch: FirebaseFirestore.WriteBatch) => {
+      batch.create(ref, { ...datos, updatedBy: actorUid, updatedAt: FieldValue.serverTimestamp() });
+    })
+  );
+  return nuevos.length;
 }
 
 export async function guardarCarro(
@@ -123,6 +144,8 @@ export async function listarPortatilesOperativos(
 export interface ResultadoImportacion {
   carrosProcesados: number;
   portatilesProcesados: number;
+  carrosCreados: number;
+  portatilesCreados: number;
   incompletos: PortatilIncompleto[];
   errores: Array<{ linea: number; motivo: string }>;
 }
@@ -136,41 +159,23 @@ export async function importarInventarioCsvEnFirestore(
   }
 ): Promise<ResultadoImportacion> {
   const parsed = parsearInventarioCsv(contenidoCsv, opciones.modosPorDefecto);
-  const ops: Array<(batch: FirebaseFirestore.WriteBatch) => void> = [];
 
-  for (const carro of parsed.carros) {
-    ops.push((batch) => {
-      batch.set(
-        db.collection("carros").doc(carro.id),
-        {
-          ...carro,
-          updatedBy: opciones.actorUid,
-          updatedAt: FieldValue.serverTimestamp()
-        },
-        { merge: true }
-      );
-    });
-  }
-
-  for (const portatil of parsed.portatiles) {
-    ops.push((batch) => {
-      batch.set(
-        db.collection("portatiles").doc(portatil.id),
-        {
-          ...portatil,
-          updatedBy: opciones.actorUid,
-          updatedAt: FieldValue.serverTimestamp()
-        },
-        { merge: true }
-      );
-    });
-  }
-
-  await confirmarOperacionesEnLotes(db, ops);
+  const carrosCreados = await crearSiNoExisten(
+    db,
+    parsed.carros.map((c) => ({ ref: db.collection("carros").doc(c.id), datos: c })),
+    opciones.actorUid
+  );
+  const portatilesCreados = await crearSiNoExisten(
+    db,
+    parsed.portatiles.map((p) => ({ ref: db.collection("portatiles").doc(p.id), datos: p })),
+    opciones.actorUid
+  );
 
   return {
     carrosProcesados: parsed.carros.length,
     portatilesProcesados: parsed.portatiles.length,
+    carrosCreados,
+    portatilesCreados,
     incompletos: parsed.incompletos,
     errores: parsed.errores
   };
@@ -180,39 +185,31 @@ export async function importarUsuariosCsvEnFirestore(
   db: Firestore,
   contenidoCsv: string,
   actorUid: string
-): Promise<{ usuariosProcesados: number }> {
+): Promise<{ usuariosProcesados: number; usuariosCreados: number }> {
   const lineas = contenidoCsv.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1);
-  const ops: Array<(batch: FirebaseFirestore.WriteBatch) => void> = [];
-  let usuariosProcesados = 0;
+  const usuarios = new Map<string, object>();
 
   for (const raw of lineas) {
     const linea = raw.trim();
     if (!linea) continue;
     const [email, nombre, rol] = linea.split(",").map((c) => c.trim());
-    const validado = validarUsuarioInput({
+    const { id: _sinId, ...validado } = validarUsuarioInput({
       email,
       nombre,
       rol: rol as RolUsuario,
       activo: true
     });
     const docId = idUsuarioDesdeEmail(validado.email);
-    ops.push((batch) => {
-      batch.set(
-        db.collection("usuarios").doc(docId),
-        {
-          email: validado.email,
-          nombre: validado.nombre,
-          rol: validado.rol,
-          activo: validado.activo,
-          updatedBy: actorUid,
-          updatedAt: FieldValue.serverTimestamp()
-        },
-        { merge: true }
-      );
-    });
-    usuariosProcesados++;
+    if (usuarios.has(docId)) {
+      throw new Error(`Usuario repetido o con identificador en conflicto en el CSV: ${docId}`);
+    }
+    usuarios.set(docId, validado);
   }
 
-  await confirmarOperacionesEnLotes(db, ops);
-  return { usuariosProcesados };
+  const usuariosCreados = await crearSiNoExisten(
+    db,
+    [...usuarios].map(([id, datos]) => ({ ref: db.collection("usuarios").doc(id), datos })),
+    actorUid
+  );
+  return { usuariosProcesados: usuarios.size, usuariosCreados };
 }

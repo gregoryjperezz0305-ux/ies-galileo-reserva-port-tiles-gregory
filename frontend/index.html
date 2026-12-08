@@ -70,7 +70,10 @@
             <label class="checkbox-label">
               <input id="carro-activo" type="checkbox" checked> Activo
             </label>
-            <button type="submit" class="btn">Guardar carro</button>
+            <div class="actions">
+              <button type="submit" class="btn">Guardar carro</button>
+              <button id="btn-limpiar-carro" type="button" class="btn secondary">Nuevo</button>
+            </div>
           </form>
           <p id="carro-status" class="status" role="status"></p>
         </div>
@@ -105,6 +108,9 @@
             <label>
               Notas (máx. 300)
               <input id="portatil-notas" type="text" maxlength="300" placeholder="Observaciones técnicas">
+            </label>
+            <label class="checkbox-label">
+              <input id="portatil-activo" type="checkbox" checked> Activo (desmarcar para dar de baja)
             </label>
             <input id="portatil-id" type="hidden">
             <div class="actions">

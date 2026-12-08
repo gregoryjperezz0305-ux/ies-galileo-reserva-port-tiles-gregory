@@ -5,37 +5,45 @@ import {
   onSnapshot,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc
 } from "firebase/firestore";
 import { auth, db, getFunctionsBaseUrl } from "./firebase.js";
+import { idDesdeEmail, nombreDuplicado, normalizarSlug, ordenParaCarro } from "./inventario.js";
 
 const el = (id) => document.getElementById(id);
 
 let usuarioActual = null;
 let carrosLista = [];
 let portatilesLista = [];
+let usuariosLista = [];
 let unsubCarros = null;
 let unsubPortatiles = null;
 let unsubUsuarios = null;
-
-function normalizarSlug(texto) {
-  return texto
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .replace(/[^A-Z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
-}
-
-function idDesdeEmail(email) {
-  return email.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
-}
 
 function mostrarEstado(targetId, texto, esError = false) {
   const node = el(targetId);
   node.textContent = texto;
   node.className = `status ${esError ? "error" : "ok"}`;
+}
+
+// Alta que falla si el documento ya existe, en lugar de sobrescribirlo.
+function crearSinSobrescribir(ref, datos, mensaje) {
+  return runTransaction(db, async (tx) => {
+    if ((await tx.get(ref)).exists()) throw new Error(mensaje);
+    tx.set(ref, datos);
+  });
+}
+
+function limpiarFormCarro() {
+  el("form-carro").reset();
+  el("carro-id").readOnly = false;
+}
+
+function limpiarFormPortatil() {
+  el("form-portatil").reset();
+  el("portatil-id").value = "";
 }
 
 function esGestor() {
@@ -89,6 +97,7 @@ function renderCarros() {
       btnEdit.textContent = "Editar carro";
       btnEdit.addEventListener("click", () => {
         el("carro-id").value = carro.id;
+        el("carro-id").readOnly = true;
         el("carro-nombre").value = carro.nombre;
         el("carro-modo").value = carro.modo;
         el("carro-activo").checked = carro.activo !== false;
@@ -116,7 +125,7 @@ function renderPortatiles() {
 
   const filtro = el("filtro-carro").value || "TODOS";
   const incompletos = portatilesLista.filter(
-    (p) => !p.numeroSerie || !p.numeroEduca || /incomplet/i.test(p.notas || "")
+    (p) => p.activo !== false && (!p.numeroSerie || !p.numeroEduca || /incomplet/i.test(p.notas || ""))
   );
 
   el("alerta-incompletos").textContent =
@@ -153,6 +162,12 @@ function renderPortatiles() {
     }`;
     badge.textContent = p.estado;
     tdEstado.appendChild(badge);
+    if (p.activo === false) {
+      const baja = document.createElement("span");
+      baja.className = "badge danger";
+      baja.textContent = "baja";
+      tdEstado.appendChild(baja);
+    }
     tr.appendChild(tdEstado);
 
     const tdNotas = document.createElement("td");
@@ -176,6 +191,7 @@ function renderPortatiles() {
         el("portatil-educa").value = p.numeroEduca || "";
         el("portatil-estado").value = p.estado;
         el("portatil-notas").value = p.notas || "";
+        el("portatil-activo").checked = p.activo !== false;
       });
 
       const btnMant = document.createElement("button");
@@ -237,6 +253,7 @@ function iniciarSuscripciones() {
   if (esGestor()) {
     unsubUsuarios = onSnapshot(query(collection(db, "usuarios"), orderBy("email", "asc")), (snap) => {
       const lista = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      usuariosLista = lista;
       renderUsuarios(lista);
     });
   }
@@ -272,61 +289,67 @@ el("form-carro").addEventListener("submit", async (e) => {
     const nombre = el("carro-nombre").value.trim();
     const modo = el("carro-modo").value;
     const activo = el("carro-activo").checked;
-    await setDoc(
-      doc(db, "carros", id),
-      {
-        id,
-        nombre,
-        modo,
-        activo,
-        orden: carrosLista.length + 1,
-        updatedBy: usuarioActual.uid,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
+    const editando = el("carro-id").readOnly;
+    const ref = doc(db, "carros", id);
+    const datos = {
+      id,
+      nombre,
+      modo,
+      activo,
+      orden: ordenParaCarro(id, carrosLista),
+      updatedBy: usuarioActual.uid,
+      updatedAt: serverTimestamp()
+    };
+    if (editando) {
+      await setDoc(ref, datos, { merge: true });
+    } else {
+      await crearSinSobrescribir(ref, datos, `Ya existe el carro ${id}. Pulsa «Editar carro» para cambiarlo.`);
+    }
     mostrarEstado("carro-status", `Carro ${id} guardado correctamente.`);
-    el("form-carro").reset();
-    el("carro-activo").checked = true;
+    limpiarFormCarro();
   } catch (err) {
     mostrarEstado("carro-status", `Error: ${err.message}`, true);
   }
 });
 
-el("btn-limpiar-portatil").addEventListener("click", () => {
-  el("portatil-id").value = "";
-  el("form-portatil").reset();
-});
+el("btn-limpiar-carro").addEventListener("click", limpiarFormCarro);
+el("btn-limpiar-portatil").addEventListener("click", limpiarFormPortatil);
 
 el("form-portatil").addEventListener("submit", async (e) => {
   e.preventDefault();
   try {
     const carroId = el("portatil-carro").value;
     const nombre = el("portatil-nombre").value.trim();
-    const id = el("portatil-id").value || `${carroId}_${normalizarSlug(nombre)}`;
+    const idPrevio = el("portatil-id").value;
+    const id = idPrevio || `${carroId}_${normalizarSlug(nombre)}`;
     const notas = el("portatil-notas").value.trim();
     if (notas.length > 300) {
       throw new Error("Las notas no pueden superar 300 caracteres.");
     }
-    await setDoc(
-      doc(db, "portatiles", id),
-      {
-        id,
-        carroId,
-        nombre,
-        numeroSerie: el("portatil-serie").value.trim(),
-        numeroEduca: el("portatil-educa").value.trim(),
-        estado: el("portatil-estado").value,
-        notas,
-        activo: true,
-        updatedBy: usuarioActual.uid,
-        updatedAt: serverTimestamp()
-      },
-      { merge: true }
-    );
+    const repetido = `Ya existe un equipo «${nombre}» en el carro ${carroId}.`;
+    if (nombreDuplicado(portatilesLista, { id: idPrevio, carroId, nombre })) {
+      throw new Error(repetido);
+    }
+    const ref = doc(db, "portatiles", id);
+    const datos = {
+      id,
+      carroId,
+      nombre,
+      numeroSerie: el("portatil-serie").value.trim(),
+      numeroEduca: el("portatil-educa").value.trim(),
+      estado: el("portatil-estado").value,
+      notas,
+      activo: el("portatil-activo").checked,
+      updatedBy: usuarioActual.uid,
+      updatedAt: serverTimestamp()
+    };
+    if (idPrevio) {
+      await setDoc(ref, datos, { merge: true });
+    } else {
+      await crearSinSobrescribir(ref, datos, repetido);
+    }
     mostrarEstado("portatil-status", `Portátil ${nombre} guardado.`);
-    el("portatil-id").value = "";
-    el("form-portatil").reset();
+    limpiarFormPortatil();
   } catch (err) {
     mostrarEstado("portatil-status", `Error: ${err.message}`, true);
   }
@@ -340,6 +363,10 @@ el("form-usuario").addEventListener("submit", async (e) => {
     const rol = el("usuario-rol").value;
     const activo = el("usuario-activo").checked;
     const docId = idDesdeEmail(email);
+    const previo = usuariosLista.find((u) => u.id === docId);
+    if (previo && previo.email !== email) {
+      throw new Error(`El identificador de ${email} coincide con el de ${previo.email}.`);
+    }
     await setDoc(
       doc(db, "usuarios", docId),
       {

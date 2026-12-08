@@ -90,6 +90,9 @@ export function parsearInventarioCsv(
         notas: notasRaw,
         activo: true
       });
+      if (portatiles.some((p) => p.id === portatil.id)) {
+        throw new Error(`Equipo repetido en el carro ${carroId}: ${portatil.nombre}`);
+      }
       portatiles.push(portatil);
 
       const faltan: Array<"numeroSerie" | "numeroEduca"> = [];
