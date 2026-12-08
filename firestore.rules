@@ -86,6 +86,16 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // El horario y las reservas solo los escribe el servidor (las Functions validan y evitan solapes).
+    match /franjas/{franjaId} {
+      allow read: if activo();
+    }
+
+    match /reservas/{reservaId} {
+      allow read: if isTicOrAdmin()
+        || (activo() && resource.data.uidProfesor == request.auth.uid);
+    }
+
     // Escrituras de préstamos e incidencias: se definen en las Piezas 4 y 5.
     match /prestamos/{prestamoId} {
       allow read: if isTicOrAdmin();
@@ -96,7 +106,7 @@ service cloud.firestore {
         || (activo() && resource.data.uidProfesor == request.auth.uid);
     }
 
-    // otp_codigos y correos_log son solo del servidor: caen en la denegación general.
+    // otp_codigos, correos_log y cerrojos son solo del servidor: caen en la denegación general.
     match /{document=**} {
       allow read, write: if false;
     }
