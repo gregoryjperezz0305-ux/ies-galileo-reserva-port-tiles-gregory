@@ -82,11 +82,11 @@ describe("Pieza 2 · Servicio de acceso contra Firestore Emulator", () => {
   });
 
   it("un correo que comparte identificador con otro no entra en su cuenta", async () => {
-    // "profesor01_ejemplo.invalid" y "profesor01@ejemplo.invalid" dan el mismo id de documento.
-    await solicitarCodigo(deps, "profesor01@ejemplo_invalid.x");
-    await db.collection("usuarios").doc("profesor01_ejemplo_invalid").update({ email: "otro@ejemplo.invalid" });
-    await solicitarCodigo(deps, PROFE);
+    // Los dos dan el id "profesor01_ejemplo_invalid"; solo el segundo es el de la ficha.
+    await solicitarCodigo(deps, "profesor01@ejemplo-.invalid");
     expect(enviados).toHaveLength(0);
+    await solicitarCodigo(deps, PROFE);
+    expect(enviados).toHaveLength(1);
   });
 
   it("un usuario desactivado no recibe código, ni puede usar uno ya enviado", async () => {
