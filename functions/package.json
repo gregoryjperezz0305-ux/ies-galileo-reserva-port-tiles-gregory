@@ -1,16 +1,27 @@
 {
   "name": "functions",
-  "description": "Cloud Functions para reserva y préstamo de portátiles (IES Galileo)",
+  "description": "Cloud Functions en TypeScript para reserva y préstamo de portátiles (IES Galileo)",
   "scripts": {
-    "serve": "firebase emulators:start --only functions --project demo-reserva-portatiles"
+    "build": "tsc",
+    "serve": "npm run build && firebase emulators:start --only functions --project demo-reserva-portatiles",
+    "test:unit": "vitest run tests/inventario.csv.test.ts",
+    "test:emulators": "firebase emulators:exec --only firestore --project demo-reserva-portatiles \"npx vitest run tests/inventario.emulator.test.ts tests/firestore.rules.test.ts\"",
+    "test": "npm run test:unit && npm run test:emulators",
+    "seed:inventario": "npm run build && node lib/scripts/semillaInventario.js"
   },
   "engines": {
     "node": "20"
   },
-  "main": "index.js",
+  "main": "lib/index.js",
   "dependencies": {
     "firebase-admin": "^12.7.0",
     "firebase-functions": "^6.1.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^3.0.4",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
   },
   "private": true
 }
