@@ -14,6 +14,33 @@ La IA **no forma parte del producto**: ayuda a construirlo. Lo que se evalúa es
 5. Hay reglas de uso: aviso y bloqueo por reservar siempre el mismo hueco, cancelación hasta 1 hora antes, penalización por cancelar o no presentarse.
 6. La aplicación envía **correos**: confirmación al reservar y recordatorio 24 h antes.
 
+## Qué problema resuelve y para quién (resumen en cinco líneas)
+
+1. El IES Galileo gestiona hoy tres carros (55 portátiles) mediante un calendario y hojas en papel en Conserjería.
+2. Ese sistema no evita reservas solapadas ni controla de forma automática abusos o ausencias repetidas.
+3. La aplicación permitirá al profesorado autorizado reservar carros completos o portátiles sueltos en franjas concretas.
+4. La coordinadora TIC podrá gestionar el inventario vivo y registrar préstamos de equipos al alumnado.
+5. Conserjería y docentes confirmarán recogidas y devoluciones por QR, con avisos y recordatorios automáticos por correo.
+
+## Arranque local (emuladores de Firebase)
+
+Requisitos previos en local: **Node.js 20+**, **Java 11+** (para los emuladores de Firestore/Auth) y **Firebase CLI** (`npm install -g firebase-tools`).
+
+La primera vez, instala las dependencias de Cloud Functions:
+
+```bash
+npm --prefix functions install
+```
+
+Comando único para arrancar todos los emuladores (`auth`, `functions`, `firestore`, `hosting` y `ui`) sin proyecto real ni despliegue:
+
+```bash
+firebase emulators:start --project demo-reserva-portatiles
+```
+
+- Web de prueba (Hosting): `http://127.0.0.1:5000`
+- Interfaz de emuladores (Emulator UI): `http://127.0.0.1:4000`
+
 ## Contenido
 - [`PLAN.md`](PLAN.md): el **acuerdo con la coordinadora TIC**. Es el encargo vigente.
 - [`guia/`](guia/README.md): guía de trabajo del alumnado, por fases y en correspondencia con los RA, con la [rúbrica](guia/rubrica.md) y la presentación de lanzamiento en [PPTX](guia/presentacion/reserva-portatiles_guia_de_trabajo.pptx) y [PDF](guia/presentacion/reserva-portatiles_guia_de_trabajo.pdf).
