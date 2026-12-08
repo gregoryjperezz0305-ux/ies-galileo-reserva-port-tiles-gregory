@@ -29,3 +29,14 @@ export function equiposConIncidencia(reserva, portatiles) {
     .filter((p) => p.activo !== true || p.estado !== "disponible" || p.carroId !== reserva.carroId)
     .map((p) => p.nombre);
 }
+
+// "AAAA-MM-DD HH:mm" en Madrid: se compara como texto.
+export function ahoraEnMadrid(ahora = Date.now()) {
+  const hora = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit"
+  }).format(ahora);
+  return `${hoyEnMadrid(ahora)} ${hora}`;
+}

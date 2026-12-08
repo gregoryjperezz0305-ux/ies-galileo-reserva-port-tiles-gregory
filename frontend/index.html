@@ -10,7 +10,7 @@
   <header class="topbar">
     <div>
       <h1>IES Galileo · Carros y Portátiles</h1>
-      <p class="subtitle">Inventario y administración (entorno local de emuladores)</p>
+      <p class="subtitle">Reservas e inventario (entorno local de emuladores)</p>
     </div>
     <div id="session-bar" class="session-bar">
       <span id="user-badge" class="badge">Sin sesión</span>
@@ -38,7 +38,43 @@
     <div id="app-content" class="hidden">
       <section class="card">
         <div class="section-head">
-          <h2>Disponibilidad actual del inventario</h2>
+          <h2>Reservar portátiles</h2>
+          <button id="btn-actualizar-disponibilidad" type="button" class="btn secondary small">Actualizar</button>
+        </div>
+        <div class="inline-form">
+          <label for="reserva-fecha">Fecha</label>
+          <input id="reserva-fecha" type="date" required>
+          <label for="reserva-franja">Franja</label>
+          <select id="reserva-franja"></select>
+        </div>
+        <label class="bloque" for="reserva-observaciones">
+          Observaciones (máx. 300 caracteres, sin datos de alumnos)
+          <input id="reserva-observaciones" type="text" maxlength="300">
+        </label>
+        <p id="reserva-aviso" class="status" role="status"></p>
+        <p id="reserva-status" class="status" role="status"></p>
+        <div id="reserva-carros"></div>
+      </section>
+
+      <section class="card">
+        <h2>Mis reservas</h2>
+        <p class="hint">Estado de uso: <span id="estado-uso"></span></p>
+        <p id="mis-reservas-status" class="status" role="status"></p>
+        <h3>Próximas</h3>
+        <ul id="lista-proximas" class="lista-reservas"></ul>
+        <h3>Historial reciente</h3>
+        <ul id="lista-historial" class="lista-reservas"></ul>
+      </section>
+
+      <section id="incidencias-reserva-panel" class="card hidden">
+        <h2>Reservas con un equipo no operativo</h2>
+        <p class="hint">Hay que asignar otro portátil libre a estas reservas.</p>
+        <ul id="lista-incidencias-reserva" class="lista-reservas"></ul>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Estado actual del inventario</h2>
           <span id="alerta-incompletos" class="badge warn"></span>
         </div>
         <div id="resumen-carros" class="grid"></div>

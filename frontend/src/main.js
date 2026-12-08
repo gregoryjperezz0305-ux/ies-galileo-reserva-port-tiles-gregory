@@ -12,6 +12,13 @@ import {
 import { httpsCallable } from "firebase/functions";
 import { auth, db, functions } from "./firebase.js";
 import { idDesdeEmail, nombreDuplicado, normalizarSlug, ordenParaCarro } from "./inventario.js";
+import {
+  actualizarCarros,
+  actualizarFicha,
+  actualizarPortatiles,
+  detenerReservas,
+  iniciarReservas
+} from "./pantallaReservas.js";
 
 const el = (id) => document.getElementById(id);
 
@@ -246,12 +253,14 @@ function iniciarSuscripciones() {
   unsubCarros = onSnapshot(query(collection(db, "carros"), orderBy("orden", "asc")), (snap) => {
     carrosLista = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     renderCarros();
+    actualizarCarros();
   });
 
   unsubPortatiles = onSnapshot(query(collection(db, "portatiles"), orderBy("nombre", "asc")), (snap) => {
     portatilesLista = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     renderCarros();
     renderPortatiles();
+    actualizarPortatiles(portatilesLista);
   });
 
   if (esGestor()) {
@@ -316,6 +325,7 @@ function vaciarDatos() {
 function mostrarSinSesion() {
   usuarioActual = null;
   detenerSuscripciones();
+  detenerReservas();
   vaciarDatos();
   el("user-badge").textContent = "Sin sesión";
   el("btn-logout").classList.add("hidden");
@@ -459,6 +469,7 @@ onAuthStateChanged(auth, async (user) => {
     selectRol.value = "profesor";
   }
 
+  iniciarReservas({ uid: user.uid, gestor: esGestor() });
   iniciarSuscripciones();
 
   // Si la ficha se desactiva o cambia de rol, las reglas deniegan: se cierra la sesión.
@@ -471,6 +482,7 @@ onAuthStateChanged(auth, async (user) => {
         return;
       }
       el("user-badge").textContent = `${ficha.email} (${ficha.rol})`;
+      actualizarFicha(ficha);
     },
     () => signOut(auth)
   );
