@@ -6,7 +6,7 @@ import {
   initializeTestEnvironment,
   RulesTestEnvironment
 } from "@firebase/rules-unit-testing";
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc } from "firebase/firestore";
+import { doc, getDoc, getDocs, collection, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
 const PROJECT_ID = "demo-reserva-portatiles";
@@ -58,6 +58,22 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         rol: "profesor",
         activo: true
       });
+      await setDoc(doc(db, "usuarios", "coord-01"), {
+        email: "coordinadora@ejemplo.invalid",
+        nombre: "Coordinadora",
+        rol: "coordinadora_tic",
+        activo: true
+      });
+      await setDoc(doc(db, "usuarios", "baja-01"), {
+        email: "baja@ejemplo.invalid",
+        nombre: "De baja",
+        rol: "coordinadora_tic",
+        activo: false
+      });
+      await setDoc(doc(db, "prestamos", "p1"), { portatilId: "A_BIBLIO_1", estado: "activo" });
+      await setDoc(doc(db, "incidencias", "propia"), { uidProfesor: "prof-01", descripcion: "x" });
+      await setDoc(doc(db, "incidencias", "ajena"), { uidProfesor: "prof-02", descripcion: "y" });
+      await setDoc(doc(db, "otp_codigos", "h1"), { codigoHash: "z" });
       await setDoc(doc(db, "usuarios", "admin-01"), {
         email: "admin@ejemplo.invalid",
         nombre: "Admin",
@@ -150,5 +166,39 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         activo: true
       })
     );
+  });
+
+  const como = (uid: string, rol: string) => testEnv.authenticatedContext(uid, { rol }).firestore();
+
+  it("aísla préstamos e incidencias ajenas del profesor", async () => {
+    const prof = como("prof-01", "profesor");
+    await assertFails(getDoc(doc(prof, "prestamos", "p1")));
+    await assertFails(getDocs(collection(prof, "prestamos")));
+    await assertSucceeds(getDoc(doc(prof, "incidencias", "propia")));
+    await assertSucceeds(getDocs(query(collection(prof, "incidencias"), where("uidProfesor", "==", "prof-01"))));
+    await assertFails(getDoc(doc(prof, "incidencias", "ajena")));
+    await assertFails(getDocs(collection(prof, "incidencias")));
+  });
+
+  it("permite a la coordinadora leer préstamos e incidencias", async () => {
+    const coord = como("coord-01", "coordinadora_tic");
+    await assertSucceeds(getDocs(collection(coord, "prestamos")));
+    await assertSucceeds(getDocs(collection(coord, "incidencias")));
+  });
+
+  it("nadie lee ni escribe los códigos de acceso ni el registro de correos", async () => {
+    const adminDb = como("admin-01", "admin");
+    await assertFails(getDoc(doc(adminDb, "otp_codigos", "h1")));
+    await assertFails(setDoc(doc(adminDb, "otp_codigos", "h2"), { codigoHash: "z" }));
+    await assertFails(getDocs(collection(adminDb, "correos_log")));
+  });
+
+  it("corta el acceso de quien se desactiva, cambia de rol o no está en la lista", async () => {
+    await assertFails(getDoc(doc(como("baja-01", "coordinadora_tic"), "carros", "A")));
+    await assertFails(getDocs(collection(como("baja-01", "coordinadora_tic"), "usuarios")));
+    // El token dice admin pero la ficha dice profesor.
+    await assertFails(getDocs(collection(como("prof-01", "admin"), "usuarios")));
+    await assertFails(getDoc(doc(como("intruso", "admin"), "carros", "A")));
+    await assertFails(getDoc(doc(testEnv.authenticatedContext("autoregistrado").firestore(), "carros", "A")));
   });
 });
