@@ -60,4 +60,43 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué revisaste y qué encontraste:** Al ejecutar `firebase.cmd emulators:exec --project demo-reserva-portatiles ...`, Firebase CLI `15.38.1` rechazó el arranque porque en el equipo solo estaba instalado Java `1.8.0_441` y exige **JDK 21 o superior** (`firebase-tools no longer supports Java version before 21`). Además, en PowerShell los scripts `.ps1` de `npm`/`firebase` requerían invocar `npm.cmd` / `firebase.cmd` y recargar el `PATH` del registro en la sesión abierta.
 - **Qué hiciste:** Se actualizó `README.md` para reflejar el requisito exacto de **Java 21+** (en lugar de Java 11+) y se dejó bloqueada la comprobación en vivo de los emuladores hasta instalar JDK 21.
 - **Decisión y por qué:** No simular ni dar por probados los emuladores hasta que JDK 21 esté instalado y el script de lectura/escritura en Firestore pase realmente. También se versiona `functions/package-lock.json` para garantizar instalaciones reproducibles.
-- **Commit(s) relacionados:** commits de `functions/package-lock.json`, `README.md` y esta entrada en `docs/diario.md`.
+- **Commit(s) relacionados:** `56fdefc`, `db9b8a5`.
+
+### 2026-12-08 · Fase 0 · verificación en vivo de emuladores con JDK 21
+
+- **Objetivo:** Confirmar que todos los emuladores (`auth`, `functions`, `firestore`, `hosting`) arrancan y que Hosting, Functions y Firestore (lectura/escritura) funcionan con OpenJDK 21.
+- **Herramienta:** Antigravity CLI con Gemini 4 Hydrogen (High) + script de sonda contra `firebase emulators:exec`.
+- **Contexto que le diste:** `firebase.json`, `firestore.rules`, `public/index.html` y `functions/index.js`.
+- **Prompt:**
+  > 1. instalado! 2. sí, confirmo que lo subas: sigamos con P2 · Fase 1 (decisión y riesgos)
+- **Qué devolvió:** Con OpenJDK `21.0.13.1` LTS, `firebase emulators:exec --project demo-reserva-portatiles` arrancó los emuladores y devolvió `HOSTING_OK 200`, `FIRESTORE_WRITE_OK`, `FIRESTORE_READ_OK 1`, `FUNCTIONS_OK` (`estadoEmulador`) y `AUTH_EMULATOR_STATUS 200`, finalizando con código `0`.
+- **Qué revisaste y qué encontraste:** En el primer intento de sonda automática falló la conexión al puerto `4000` porque `emulators:exec` no levanta la Emulator UI (solo `emulators:start`). Al ajustar el script de comprobación se verificaron los cuatro emuladores de servicio con éxito.
+- **Qué hiciste:** Se dio por cerrada y verificada la Fase 0.
+- **Decisión y por qué:** Mantener el comando `firebase emulators:start --project demo-reserva-portatiles` para trabajo interactivo (incluye UI en `4000`) y `emulators:exec` para pruebas automatizadas sin interfaz.
+- **Commit(s) relacionados:** `db9b8a5` y commits siguientes de Fase 1.
+
+### 2026-12-08 · Fase 1 · inventario de datos, minimización y alumnos sintéticos
+
+- **Objetivo:** Levantar el inventario completo de datos personales y técnicos de la aplicación, aplicar minimización (especialmente en menores) y generar 15 alumnos ficticios para pruebas de préstamos.
+- **Herramienta:** Antigravity CLI con Gemini 4 Hydrogen (High).
+- **Contexto que le diste:** `PLAN.md`, `guia/01-decision-y-riesgos.md`, `datos-sinteticos/usuarios.csv` y `data/inventario_inicial.csv`. Se dejaron fuera datos reales del centro.
+- **Prompt:**
+  > Haz la Fase 1 según guia/01-decision-y-riesgos.md. Crea: docs/datos.md (tabla del inventario de datos, minimización aplicada y plan de datos sintéticos) y datos-sinteticos/alumnos.csv con 15 alumnos inventados (nombre ficticio, curso, grupo, teléfono 600 000 0XX).
+- **Qué devolvió:** La tabla de inventario en `docs/datos.md` con origen, carácter personal/menor, finalidad, necesidad y conservación, más el CSV `datos-sinteticos/alumnos.csv`.
+- **Qué revisaste y qué encontraste:** Comprobé que en `docs/datos.md` aparecieran también los datos generados por el sistema (`uid`, hashes OTP, registros de correo, penalizaciones y logs) y que los 15 alumnos usaran exclusivamente identificadores genéricos (`Alumno Ficticio 01`–`15`) y teléfonos `600 000 001`–`015`.
+- **Qué hiciste:** Acepté la tabla y añadí explícitamente el borrado del teléfono del alumno cuando el portátil se devuelve en «óptimas condiciones» y la exclusión de contraseñas y PII en logs.
+- **Decisión y por qué:** Marcar como hipótesis el plazo de 30 días tras devolución correcta para confirmar con la coordinadora TIC y Jefatura de Estudios, y usar dominio `.invalid` + rango `600 000 0XX` en lugar de seudonimizar listados reales.
+- **Commit(s) relacionados:** commits de `datos-sinteticos/alumnos.csv` y `docs/datos.md`.
+
+### 2026-12-08 · Fase 1 · matriz de decisión de IA, lectura crítica y riesgos
+
+- **Objetivo:** Documentar en `docs/fase1-decision-riesgos.md` la base legal, qué tareas van con código determinista frente a IA, la diferencia entre anonimizar y seudonimizar, tres incoherencias reales entre `transcripcion.md` y `PLAN.md`, el mapa de la IA y cinco riesgos con mitigación más una oportunidad.
+- **Herramienta:** Antigravity CLI con Gemini 4 Hydrogen (High).
+- **Contexto que le diste:** `PLAN.md`, `docs/encargo/transcripcion.md`, `data/inventario_inicial.csv`, `docs/correo_reserva.md` y `guia/01-decision-y-riesgos.md`.
+- **Prompt:**
+  > Crea docs/fase1-decision-riesgos.md con las tareas 2 a 7: base legal (marca las hipótesis), matriz "código determinista o IA" para cada tarea, diferencia entre anonimizar y seudonimizar aplicada a este proyecto, tres incoherencias entre transcripcion.md y PLAN.md con su solución, mapa de la IA y cinco riesgos con probabilidad, impacto y mitigación, más una oportunidad. Que ocupe unas tres páginas, sin relleno.
+- **Qué devolvió:** Un documento estructurado en seis secciones cubriendo todas las tareas solicitadas.
+- **Qué revisaste y qué encontraste:** Verifiqué manualmente en `docs/encargo/transcripcion.md` y `PLAN.md` las cifras reales de las incoherencias (10 vs. 20 portátiles en la transcripción frente a los 17/15/23 reales de `inventario_inicial.csv`; préstamo exclusivo del carro A frente a `modo` configurable; y «reservado» como estado estático frente a cálculo por franja más ambigüedad de festivos en las 4/5 semanas). También comprobé que las hipótesis legales bajo RGPD art. 6.1.e y LOPDGDD art. 7 quedaran señaladas como pendientes de confirmar.
+- **Qué hiciste:** Acepté la redacción tras ajustar la concisión para evitar relleno y añadir como riesgo concreto la inyección HTML/prompts en el campo `observaciones`.
+- **Decisión y por qué:** Mantener la IA estrictamente en el entorno de desarrollo (Antigravity + Gemini) y descartar cualquier uso de IA en runtime (ni siquiera para sugerir carros), garantizando determinismo, explicabilidad y cero exposición de datos del alumnado.
+- **Commit(s) relacionados:** commit de `docs/fase1-decision-riesgos.md` y commit de este diario.
