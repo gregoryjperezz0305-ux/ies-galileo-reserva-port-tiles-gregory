@@ -128,6 +128,7 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         activo: true
       })
     );
+    await assertSucceeds(updateDoc(doc(coordDb, "usuarios", "prof-01"), { activo: false }));
     await assertFails(
       setDoc(doc(coordDb, "usuarios", "nuevo-admin"), {
         email: "mal@ejemplo.invalid",
