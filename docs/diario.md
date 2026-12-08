@@ -118,3 +118,17 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
   - **Mailpit en Docker** (descartado SMTP real o JSON plano) para probar envío real en local sin riesgo de fugas.
   - **SDD + TDD en reglas de reserva y seguridad** para validar cada caso borde antes de implementar.
 - **Commit(s) relacionados:** `e6e7907`, `089e9ec`, `f655533`, `1decf83` y el commit de esta entrada.
+
+### 2026-12-08 · Fase 3 · cambio de agente a mitad de la Pieza 1
+
+- **Objetivo:** Retomar la Pieza 1 con otro agente sin perder contexto y saber qué está hecho y qué falta.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5 (antes, Antigravity CLI con Gemini).
+- **Por qué el cambio:** Antigravity se quedó sin cuota a mitad de la Pieza 1. El trabajo a medias se guardó en `38d2fd7` antes de cambiar.
+- **Contexto que le diste:** `GEMINI.md`, `docs/especificacion.md`, `docs/decisiones.md`, `docs/diario.md` y el estado de Git de la rama `pieza-1`.
+- **Prompt:**
+  > Lee GEMINI.md, docs/especificacion.md, docs/decisiones.md y docs/diario.md. Vengo de Antigravity, que se quedó sin cuota a mitad de la Pieza 1. Revisa con git status y git log en qué estado está la rama pieza-1 y dime qué falta. Copia el contenido de GEMINI.md a un CLAUDE.md para tener contexto. Añade una entrada al diario explicando el cambio de agente y por qué.
+- **Qué devolvió:** Un repaso de la rama, la lista de pendientes y `CLAUDE.md` a partir de `GEMINI.md`.
+- **Qué revisaste y qué encontraste:** El agente compiló `functions/` y ejecutó las pruebas (5 unitarias y 7 contra el emulador de Firestore, todas correctas) y la semilla (3 carros, 55 portátiles, 18 incompletos, 14 usuarios). La interfaz no se ha compilado ni probado (`frontend/` no tiene dependencias instaladas). Leyendo el código vio fallos que las pruebas no cubren: la semilla se pierde al cerrar su emulador, reimportar el CSV devuelve a `disponible` los equipos en mantenimiento o prestados, y editar un carro cambia su orden.
+- **Qué hiciste:** Pendiente de corregir; en este paso no se ha tocado el código.
+- **Decisión y por qué:** Mantener `GEMINI.md` y crear `CLAUDE.md` con las mismas reglas, para poder volver a Antigravity. `.geminiignore` no se aplica a Claude Code, así que las exclusiones quedan escritas como instrucción en `CLAUDE.md`.
+- **Commit(s) relacionados:** `db72b83`, `39e794a`, `38d2fd7` y el commit de esta entrada.
