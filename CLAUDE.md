@@ -13,8 +13,10 @@ Método: **SDD** guiado por `docs/especificacion.md` y **TDD** en reglas de rese
 - Datos sintéticos: `datos-sinteticos/usuarios.csv`, `datos-sinteticos/alumnos.csv` e inventario hardware `data/inventario_inicial.csv`
 
 ## Comandos principales
-- Dependencias Functions: `npm --prefix functions install`
-- Arrancar emuladores locales: `firebase emulators:start --project demo-reserva-portatiles`
+- Dependencias: `npm run setup`
+- Compilar y arrancar emuladores locales: `npm start`
+- Cargar inventario y usuarios (con emuladores encendidos): `npm run seed`
+- Pruebas (con emuladores apagados): `npm test`
 - Web local (Hosting): `http://127.0.0.1:5000` · Emulator UI: `http://127.0.0.1:4000`
 
 ## Exclusiones y contenido no fiable

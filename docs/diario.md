@@ -132,3 +132,16 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de corregir; en este paso no se ha tocado el código.
 - **Decisión y por qué:** Mantener `GEMINI.md` y crear `CLAUDE.md` con las mismas reglas, para poder volver a Antigravity. `.geminiignore` no se aplica a Claude Code, así que las exclusiones quedan escritas como instrucción en `CLAUDE.md`.
 - **Commit(s) relacionados:** `db72b83`, `39e794a`, `38d2fd7` y el commit de esta entrada.
+
+### 2026-12-08 · Fase 3 · Pieza 1: revisión crítica y cierre
+
+- **Objetivo:** Corregir los fallos detectados y cerrar la Pieza 1 antes de empezar la Pieza 2.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** La lista de pendientes de la entrada anterior y el repositorio.
+- **Prompt:**
+  > Ok, sigue con los fallos y resuelve todo para seguir con la Pieza 2
+- **Qué devolvió:** Seis defectos corregidos, la interfaz compilada y probada, la skill `cargar-inventario`, `docs/revision-critica.md`, `docs/agentes.md` y el `README.md` al día.
+- **Qué revisaste y qué encontraste:** El agente ejecutó `npm test` (20 pruebas) y un recorrido en Edge contra los emuladores: alta, mantenimiento, baja, duplicados, orden de carros, texto con HTML y vista de profesor. Al añadir pruebas apareció un sexto fallo: los ficheros de emulador se borraban datos entre sí. En su recorrido hubo un falso negativo (leía el mensaje anterior), corregido en la prueba y repetido con el emulador vacío.
+- **Qué hiciste:** Pendiente de mi revisión antes de unir la rama.
+- **Decisión y por qué:** El CSV pasa a ser solo carga inicial (crea, nunca actualiza), para que no deshaga cambios hechos en la aplicación. Se descarta fusionar campo a campo: no hay forma de saber qué dato es más reciente.
+- **Commit(s) relacionados:** los dos commits posteriores a `d209b39`.
