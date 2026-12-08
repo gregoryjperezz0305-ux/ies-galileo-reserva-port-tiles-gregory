@@ -13,10 +13,23 @@ El código lo generó Antigravity (Gemini). La revisión se hizo con Claude Code
 | 5 | Dar de alta un carro o portátil con un nombre ya usado sobrescribía el anterior sin avisar. | Leyendo cómo se construye el identificador. | Alta en transacción que falla si existe; las filas repetidas del CSV se informan como error. | Pruebas unitarias y recorrido en navegador. |
 | 6 | Los dos ficheros de pruebas de emulador corrían en paralelo sobre la misma base y uno borraba los datos del otro. Pasaban por casualidad. | Al añadir pruebas, fallaron dos que antes pasaban. | `--no-file-parallelism`. | `npm test` en verde. |
 
+## Pieza 2 · Acceso por código y roles
+
+Código generado con Claude Code el 2026-12-08.
+
+| # | Defecto | Cómo se detectó | Corrección | Comprobación |
+| --- | --- | --- | --- | --- |
+| 7 | Las reglas dejaban leer el inventario a cualquier cuenta autenticada (incluida una autorregistrada) y un usuario desactivado conservaba sus permisos. | Pruebas de reglas escritas antes del cambio: 3 fallaron. | Se exige ficha activa con el mismo rol que el token. | `firestore.rules.test.ts`. |
+| 8 | La especificación permitía pedir códigos sin límite, reiniciando los 5 intentos. | Al diseñar las pruebas. | 60 s entre envíos y 5 por hora. | `acceso.codigo.test.ts`, `acceso.emulator.test.ts`. |
+| 9 | El agente instaló `nodemailer` 7, con avisos de seguridad graves. | `npm audit`. | Actualizado a 10.6.4. | `npm audit --omit=dev` sin avisos de `nodemailer`. |
+| 10 | La prueba de «dos correos con el mismo identificador» usaba correos con identificadores distintos: pasaba sin comprobar nada. | Repasando la prueba tras verla en verde. | Correos que sí colisionan. | Falla al quitar la comprobación y pasa con ella. |
+
 ## Pendiente (no corregido)
 
 - `firestore.rules` no obliga a que `updatedBy` sea el usuario autenticado ni `updatedAt` la hora del servidor (RNF3).
-- Las reglas se fían del rol del token: un usuario desactivado mantiene su sesión abierta. A resolver en la Pieza 2.
-- `iniciarSesionEmulador` entra solo con el correo. Rechaza ejecutarse fuera del emulador, pero la Pieza 2 debe eliminarlo.
+- El acceso solo se ha probado contra un receptor SMTP sustituto, no contra Mailpit.
+- Quien conozca el correo de un docente puede agotar sus 5 códigos y dejarle sin pedir otro durante una hora.
+- El identificador del usuario se deriva de su correo, así que no es un seudónimo como describe `docs/datos.md`.
+- `npm audit` mantiene un aviso moderado en `uuid`, dependencia de `firebase-admin`.
 - La importación de CSV solo existe como script; la pantalla no tiene el botón «Importar CSV» del boceto.
 - El botón «Mantenimiento» del listado no muestra el error si la escritura falla.

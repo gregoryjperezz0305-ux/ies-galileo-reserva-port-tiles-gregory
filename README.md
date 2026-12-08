@@ -24,13 +24,21 @@ La IA **no forma parte del producto**: ayuda a construirlo. Lo que se evalúa es
 
 ## Arranque local (emuladores de Firebase)
 
-Requisitos previos en local: **Node.js 20+**, **Java 21+** (requisito de `firebase-tools` para los emuladores de Firestore/Auth) y **Firebase CLI** (`npm install -g firebase-tools`).
+Requisitos previos en local: **Node.js 20+**, **Java 21+** (requisito de `firebase-tools` para los emuladores de Firestore/Auth) **Firebase CLI** (`npm install -g firebase-tools`) y **Docker** (para Mailpit; en Windows necesita WSL 2).
 
 La primera vez, instala las dependencias de `functions/` y `frontend/`:
 
 ```bash
 npm run setup
 ```
+
+Arranca el correo local (Mailpit, bandeja en `http://127.0.0.1:8025`):
+
+```bash
+npm run mail
+```
+
+Sin Docker sirve igual el [ejecutable de Mailpit](https://github.com/axllent/mailpit/releases) en sus puertos por defecto.
 
 Comando único para compilar y arrancar todos los emuladores (`auth`, `functions`, `firestore`, `hosting` y `ui`) sin proyecto real ni despliegue:
 
@@ -46,10 +54,10 @@ npm run seed
 
 La carga solo crea lo que no existe. Los datos se pierden al apagar los emuladores.
 
-- Aplicación: `http://127.0.0.1:5000` (entra con `coordinadora@ejemplo.invalid`)
+- Aplicación: `http://127.0.0.1:5000`. Escribe `coordinadora@ejemplo.invalid` y copia el código de la bandeja de Mailpit.
 - Interfaz de emuladores (Emulator UI): `http://127.0.0.1:4000`
 
-El acceso actual solo pide el correo y funciona **únicamente en el emulador**; la Pieza 2 lo sustituye por el código de un solo uso.
+Fuera del emulador son obligatorias las variables de `functions/.env.example`.
 
 ## Pruebas
 
@@ -57,14 +65,14 @@ El acceso actual solo pide el correo y funciona **únicamente en el emulador**; 
 npm test
 ```
 
-Ejecuta las pruebas unitarias y las de repositorio y reglas contra el emulador de Firestore. Apaga antes los emuladores: usan el mismo puerto.
+Ejecuta las pruebas unitarias, las de repositorio, acceso y reglas contra el emulador, y el recorrido completo de acceso (necesita Mailpit encendido). Apaga antes los emuladores: usan los mismos puertos.
 
 ## Estado del desarrollo
 
 | Pieza | Estado |
 | --- | --- |
 | 1 · Inventario y administración | Hecha |
-| 2 · Acceso por código y roles | Pendiente |
+| 2 · Acceso por código y roles | Hecha (falta comprobarla con Mailpit) |
 | 3 · Reservas y disponibilidad | Pendiente |
 | 4 · Préstamos | Pendiente |
 | 5 · Reglas de uso y correos | Pendiente |
