@@ -24,7 +24,7 @@ La IA **no forma parte del producto**: ayuda a construirlo. Lo que se evalúa es
 
 ## Arranque local (emuladores de Firebase)
 
-Requisitos previos en local: **Node.js 20+**, **Java 11+** (para los emuladores de Firestore/Auth) y **Firebase CLI** (`npm install -g firebase-tools`).
+Requisitos previos en local: **Node.js 20+**, **Java 21+** (requisito de `firebase-tools` para los emuladores de Firestore/Auth) y **Firebase CLI** (`npm install -g firebase-tools`).
 
 La primera vez, instala las dependencias de Cloud Functions:
 

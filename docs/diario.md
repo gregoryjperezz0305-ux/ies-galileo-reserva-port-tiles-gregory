@@ -47,4 +47,17 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué revisaste y qué encontraste:** El comando inicial de comprobación en sandbox se quedó bloqueado y además el sandbox impedía acceder a rutas de usuario o a `.git/index.lock`; al comprobarlo fuera del sandbox se confirmó que faltan Node.js, Firebase CLI y Docker, y que Java 8 no basta para los emuladores modernos de Firebase (se requiere Java 11+). Por eso no se pudo arrancar ni verificar todavía `firebase emulators:start` en ejecución. También se revisó `firestore.rules` para limitar la regla temporal únicamente a la colección `pruebas_fase0` y denegar el resto.
 - **Qué hiciste:** Se aceptaron la configuración de emuladores y la página mínima en `public/index.html`, y se dejó documentada la lista exacta de herramientas pendientes de instalar antes de ejecutar el emulador.
 - **Decisión y por qué:** Configurar el agente Antigravity con permisos para **leer archivos, escribir código y ejecutar pruebas y emuladores** de forma ágil, pero **pedir confirmación explícita antes de `git push`** y **prohibir `firebase deploy`**. Así se evita publicar cambios sin revisar o desplegar por error en un proyecto real (el despliegue a producción corresponde al profesorado y requiere plan Blaze y datos reales del centro). Se eligió el `projectId` ficticio `demo-reserva-portatiles` para trabajar 100 % en local con emuladores sin crear ningún proyecto en la nube.
-- **Commit(s) relacionados:** `f17e128`, `3ccea01`, `dd72705` (y el commit de este diario y `GEMINI.md`).
+- **Commit(s) relacionados:** `f17e128`, `3ccea01`, `dd72705`, `5fdb0a0`, `e73ee04`.
+
+### 2026-12-08 · Fase 0 · instalación de dependencias y comprobación de Java 21
+
+- **Objetivo:** Verificar las herramientas instaladas (`node`, `npm`, `firebase`, `java`, `docker`), instalar dependencias de `functions/` y comprobar el arranque de los emuladores contra `public/index.html`.
+- **Herramienta:** Antigravity CLI con el modelo Gemini 4 Hydrogen (High).
+- **Contexto que le diste:** Estado del repositorio tras los commits iniciales de Fase 0 (`firebase.json`, `functions/package.json`, `public/index.html`).
+- **Prompt:**
+  > si. ahora, termina la fase 0: ya tengo instalado lo que faltaba.
+- **Qué devolvió:** Se subieron los commits iniciales a `origin/main` (`ad7966b..e73ee04`), se verificaron Node.js (`v26.14.0`), npm (`11.21.3`), Firebase CLI (`15.38.1`) y Docker (`29.10.1`), y se instalaron las 241 dependencias de `functions/` (`functions/package-lock.json`).
+- **Qué revisaste y qué encontraste:** Al ejecutar `firebase.cmd emulators:exec --project demo-reserva-portatiles ...`, Firebase CLI `15.38.1` rechazó el arranque porque en el equipo solo estaba instalado Java `1.8.0_441` y exige **JDK 21 o superior** (`firebase-tools no longer supports Java version before 21`). Además, en PowerShell los scripts `.ps1` de `npm`/`firebase` requerían invocar `npm.cmd` / `firebase.cmd` y recargar el `PATH` del registro en la sesión abierta.
+- **Qué hiciste:** Se actualizó `README.md` para reflejar el requisito exacto de **Java 21+** (en lugar de Java 11+) y se dejó bloqueada la comprobación en vivo de los emuladores hasta instalar JDK 21.
+- **Decisión y por qué:** No simular ni dar por probados los emuladores hasta que JDK 21 esté instalado y el script de lectura/escritura en Firestore pase realmente. También se versiona `functions/package-lock.json` para garantizar instalaciones reproducibles.
+- **Commit(s) relacionados:** commits de `functions/package-lock.json`, `README.md` y esta entrada en `docs/diario.md`.
