@@ -6,16 +6,25 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function rol() {
-      return signedIn() ? request.auth.token.rol : null;
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    // El rol del token solo vale mientras la ficha siga activa y con ese mismo rol:
+    // desactivar o cambiar de rol a alguien corta su sesión abierta.
+    function activo() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && perfil().activo == true
+        && perfil().rol == request.auth.token.rol;
     }
 
     function isAdmin() {
-      return rol() == 'admin';
+      return activo() && request.auth.token.rol == 'admin';
     }
 
     function isCoordinadora() {
-      return rol() == 'coordinadora_tic';
+      return activo() && request.auth.token.rol == 'coordinadora_tic';
     }
 
     function isTicOrAdmin() {
@@ -54,19 +63,19 @@ service cloud.firestore {
     }
 
     match /carros/{carroId} {
-      allow read: if signedIn();
+      allow read: if activo();
       allow create, update: if isTicOrAdmin() && validCarro(request.resource.data);
       allow delete: if isTicOrAdmin();
     }
 
     match /portatiles/{portatilId} {
-      allow read: if signedIn();
+      allow read: if activo();
       allow create, update: if isTicOrAdmin() && validPortatil(request.resource.data);
       allow delete: if isTicOrAdmin();
     }
 
     match /usuarios/{uid} {
-      allow read: if isTicOrAdmin() || (signedIn() && request.auth.uid == uid);
+      allow read: if isTicOrAdmin() || (activo() && request.auth.uid == uid);
       allow create: if validUsuario(request.resource.data)
         && (isAdmin() || (isCoordinadora() && request.resource.data.rol == 'profesor'));
       allow update: if validUsuario(request.resource.data)
@@ -77,6 +86,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Escrituras de préstamos e incidencias: se definen en las Piezas 4 y 5.
+    match /prestamos/{prestamoId} {
+      allow read: if isTicOrAdmin();
+    }
+
+    match /incidencias/{incidenciaId} {
+      allow read: if isTicOrAdmin()
+        || (activo() && resource.data.uidProfesor == request.auth.uid);
+    }
+
+    // otp_codigos y correos_log son solo del servidor: caen en la denegación general.
     match /{document=**} {
       allow read, write: if false;
     }
