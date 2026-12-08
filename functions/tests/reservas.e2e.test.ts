@@ -57,8 +57,8 @@ describe("Pieza 3 · Reservas de extremo a extremo", () => {
 
   it("sin sesión no se puede consultar ni reservar", async () => {
     await signOut(auth);
-    for (const llamada of [disponibilidad(hueco), crear(hueco), cancelar({ reservaId: "x" })]) {
-      await expect(llamada).rejects.toMatchObject({ code: "functions/unauthenticated" });
+    for (const llamar of [disponibilidad, crear, cancelar]) {
+      await expect(llamar(hueco)).rejects.toMatchObject({ code: "functions/unauthenticated" });
     }
   });
 
