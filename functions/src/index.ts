@@ -1,14 +1,33 @@
-import { onRequest } from "firebase-functions/v2/https";
+import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
-import { idUsuarioDesdeEmail } from "./inventario/repositorio";
+import { secretoOtp } from "./acceso/config";
+import { enviarCodigoPorSmtp } from "./acceso/correo";
+import {
+  Dependencias,
+  solicitarCodigo as solicitar,
+  verificarCodigo as verificar
+} from "./acceso/servicio";
 
 if (getApps().length === 0) {
   initializeApp();
 }
 
-const db = getFirestore();
+const MENSAJE_NEUTRO = "Si tu correo está autorizado, recibirás un código.";
+const MENSAJE_RECHAZO =
+  "Código incorrecto o caducado. Si han pasado 10 minutos o has fallado 5 veces, pide uno nuevo.";
+// Suelo de respuesta para que el tiempo no delate qué correos están en la lista.
+const RESPUESTA_MINIMA_MS = 1500;
+
+function dependencias(): Dependencias {
+  return {
+    db: getFirestore(),
+    secreto: secretoOtp(process.env),
+    enviarCorreo: enviarCodigoPorSmtp,
+    crearToken: (uid, claims) => getAuth().createCustomToken(uid, claims)
+  };
+}
 
 export const estadoEmulador = onRequest((req, res) => {
   res.json({
@@ -18,47 +37,19 @@ export const estadoEmulador = onRequest((req, res) => {
   });
 });
 
-/**
- * Endpoint temporal exclusivo para pruebas locales en emulador antes de construir
- * la Pieza 2 (login por código OTP). Rechaza cualquier ejecución fuera de emulador.
- */
-export const iniciarSesionEmulador = onRequest({ cors: true }, async (req, res) => {
-  if (process.env.FUNCTIONS_EMULATOR !== "true") {
-    res.status(403).json({ error: "Disponible únicamente en el emulador local." });
-    return;
+export const solicitarCodigo = onCall(async (request) => {
+  const deps = dependencias();
+  await Promise.all([
+    solicitar(deps, request.data?.email).catch(() => console.error("Fallo al solicitar un código de acceso")),
+    new Promise((fin) => setTimeout(fin, RESPUESTA_MINIMA_MS))
+  ]);
+  return { mensaje: MENSAJE_NEUTRO };
+});
+
+export const verificarCodigo = onCall(async (request) => {
+  const token = await verificar(dependencias(), request.data?.email, request.data?.codigo);
+  if (!token) {
+    throw new HttpsError("unauthenticated", MENSAJE_RECHAZO);
   }
-
-  if (req.method !== "POST") {
-    res.status(405).json({ error: "Método no permitido" });
-    return;
-  }
-
-  const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
-  if (!email) {
-    res.status(400).json({ error: "Correo obligatorio" });
-    return;
-  }
-
-  const docId = idUsuarioDesdeEmail(email);
-  const userSnap = await db.collection("usuarios").doc(docId).get();
-  if (!userSnap.exists || userSnap.data()?.activo !== true) {
-    res.status(403).json({ error: "Correo no autorizado o inactivo" });
-    return;
-  }
-
-  const data = userSnap.data()!;
-  const customToken = await getAuth().createCustomToken(docId, {
-    rol: data.rol,
-    email: data.email
-  });
-
-  res.json({
-    token: customToken,
-    usuario: {
-      uid: docId,
-      email: data.email,
-      nombre: data.nombre,
-      rol: data.rol
-    }
-  });
+  return { token };
 });
