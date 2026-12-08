@@ -99,4 +99,22 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué revisaste y qué encontraste:** Verifiqué manualmente en `docs/encargo/transcripcion.md` y `PLAN.md` las cifras reales de las incoherencias (10 vs. 20 portátiles en la transcripción frente a los 17/15/23 reales de `inventario_inicial.csv`; préstamo exclusivo del carro A frente a `modo` configurable; y «reservado» como estado estático frente a cálculo por franja más ambigüedad de festivos en las 4/5 semanas). También comprobé que las hipótesis legales bajo RGPD art. 6.1.e y LOPDGDD art. 7 quedaran señaladas como pendientes de confirmar.
 - **Qué hiciste:** Acepté la redacción tras ajustar la concisión para evitar relleno y añadir como riesgo concreto la inyección HTML/prompts en el campo `observaciones`.
 - **Decisión y por qué:** Mantener la IA estrictamente en el entorno de desarrollo (Antigravity + Gemini) y descartar cualquier uso de IA en runtime (ni siquiera para sugerir carros), garantizando determinismo, explicabilidad y cero exposición de datos del alumnado.
-- **Commit(s) relacionados:** commit de `docs/fase1-decision-riesgos.md` y commit de este diario.
+- **Commit(s) relacionados:** commit de `docs/fase1-decision-riesgos.md` y commit de este diario (`88abe1a`, `1c66356`).
+
+### 2026-12-08 · Fase 2 · especificación, decisiones técnicas, prompts v1/v2 y exclusiones
+
+- **Objetivo:** Cerrar la especificación completa de las 5 piezas (`docs/especificacion.md`), justificar las decisiones de arquitectura y método (`docs/decisiones.md`), versionar prompts `v1`/`v2` con casos adversos (`prompts/`) y actualizar `GEMINI.md`.
+- **Herramienta:** Antigravity CLI con Gemini 4 Hydrogen (High).
+- **Contexto que le diste:** `PLAN.md`, `docs/correo_reserva.md`, `docs/datos.md`, `docs/fase1-decision-riesgos.md`, `data/inventario_inicial.csv` y `guia/02-especificacion-contexto-prompts.md`. Se dejaron fuera datos reales del centro.
+- **Prompt:**
+  > Haz la Fase 2 según guia/02-especificacion-contexto-prompts.md: docs/especificacion.md (requisitos por las 5 piezas, RNF, modelo Firestore, estados, bocetos y "Decisión:" en puntos abiertos), docs/decisiones.md (TypeScript en Functions, HTML/JS con Vite, Mailpit en Docker, disponibilidad y TDD en reglas), prompts/ (v1 y v2 de redacción, código y soporte para Pieza 1 + casos normales, límite y dos adversos en observaciones), revisar GEMINI.md y añadir entrada al diario.
+- **Qué devolvió:** Especificación técnica con requisitos verificables y 8 puntos marcados con `Decisión:`, comparativa técnica en `docs/decisiones.md`, 6 prompts (`v1` y `v2` de los 3 tipos) junto a 10 casos de prueba en `prompts/casos-de-prueba.md`, `.geminiignore` y `GEMINI.md` actualizado.
+- **Qué revisaste y qué encontraste:** Comprobé que `PLAN.md` dejaba abiertos detalles críticos (definición exacta de «un mes vista», criterio de las 4/5 semanas seguidas, si «5 de 10» incluía cancelaciones tempranas, antelación del aviso de fin de préstamo y quién puede crear otros `admin`) y los dejé fijados bajo `Decisión:`. En los prompts comprobé que las `v1` tendían a duplicar datos del CSV o a proponer reglas permisivas (`request.auth != null`), mientras las `v2` pasaron de 4,7/10 a 9,7/10 criterios verificables. También verifiqué que en `prompts/casos-de-prueba.md` el ataque `<script>` + `\r\nBcc:` en `observaciones` es el riesgo real en producción frente a la inyección de prompts (que solo afecta al agente si lee el campo sin aislar).
+- **Qué hiciste:** Acepté las propuestas tras acotar la longitud de `observaciones` a 300 caracteres, añadir `correos_log` para idempotencia de envíos y crear `.geminiignore` para excluir `.env`, logs y emuladores del contexto del agente.
+- **Decisión y por qué:**
+  - **Functions en TypeScript** (descartado Python) por compartir tipos/validadores con frontend e integrarse nativamente con pruebas de `firestore.rules`.
+  - **Interfaz HTML/JS modular con Vite** (descartados React/Vue) para evitar complejidad innecesaria en 5 vistas y auditar fácilmente el escape con `textContent`.
+  - **Disponibilidad calculada en transacción desde `reservas` + `portatiles`** (descartados documentos pre-materializados) para no desincronizar el inventario vivo.
+  - **Mailpit en Docker** (descartado SMTP real o JSON plano) para probar envío real en local sin riesgo de fugas.
+  - **SDD + TDD en reglas de reserva y seguridad** para validar cada caso borde antes de implementar.
+- **Commit(s) relacionados:** `e6e7907`, `089e9ec`, `f655533`, `1decf83` y el commit de esta entrada.
