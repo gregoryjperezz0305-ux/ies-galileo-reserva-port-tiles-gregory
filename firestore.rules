@@ -2,10 +2,79 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Regla temporal exclusiva para la prueba mínima de Fase 0 en emulador local.
-    // Se sustituirá por reglas estrictas por rol en las fases de desarrollo y seguridad.
-    match /pruebas_fase0/{docId} {
-      allow read, write: if true;
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function rol() {
+      return signedIn() ? request.auth.token.rol : null;
+    }
+
+    function isAdmin() {
+      return rol() == 'admin';
+    }
+
+    function isCoordinadora() {
+      return rol() == 'coordinadora_tic';
+    }
+
+    function isTicOrAdmin() {
+      return isAdmin() || isCoordinadora();
+    }
+
+    function validCarro(data) {
+      return data.keys().hasAll(['nombre', 'modo', 'activo'])
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.nombre.size() <= 100
+        && data.modo in ['reserva', 'prestamo', 'ambos']
+        && data.activo is bool;
+    }
+
+    function validPortatil(data) {
+      return data.keys().hasAll(['carroId', 'nombre', 'estado', 'activo'])
+        && data.carroId is string
+        && data.carroId.size() > 0
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.nombre.size() <= 100
+        && data.estado in ['disponible', 'prestado', 'mantenimiento']
+        && data.activo is bool
+        && (!('notas' in data) || (data.notas is string && data.notas.size() <= 300));
+    }
+
+    function validUsuario(data) {
+      return data.keys().hasAll(['email', 'nombre', 'rol', 'activo'])
+        && data.email is string
+        && data.email.size() > 3
+        && data.nombre is string
+        && data.nombre.size() > 0
+        && data.rol in ['profesor', 'coordinadora_tic', 'admin']
+        && data.activo is bool;
+    }
+
+    match /carros/{carroId} {
+      allow read: if signedIn();
+      allow create, update: if isTicOrAdmin() && validCarro(request.resource.data);
+      allow delete: if isTicOrAdmin();
+    }
+
+    match /portatiles/{portatilId} {
+      allow read: if signedIn();
+      allow create, update: if isTicOrAdmin() && validPortatil(request.resource.data);
+      allow delete: if isTicOrAdmin();
+    }
+
+    match /usuarios/{uid} {
+      allow read: if isTicOrAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if validUsuario(request.resource.data)
+        && (isAdmin() || (isCoordinadora() && request.resource.data.rol == 'profesor'));
+      allow update: if validUsuario(request.resource.data)
+        && (isAdmin()
+          || (isCoordinadora()
+            && resource.data.rol == 'profesor'
+            && request.resource.data.rol == 'profesor'));
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {
