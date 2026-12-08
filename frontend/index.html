@@ -10,7 +10,7 @@
   <header class="topbar">
     <div>
       <h1>IES Galileo · Carros y Portátiles</h1>
-      <p class="subtitle">Pieza 1 · Inventario vivo y administración (entorno local de emuladores)</p>
+      <p class="subtitle">Inventario y administración (entorno local de emuladores)</p>
     </div>
     <div id="session-bar" class="session-bar">
       <span id="user-badge" class="badge">Sin sesión</span>
@@ -20,20 +20,17 @@
 
   <main class="container">
     <section id="login-panel" class="card">
-      <h2>Acceso de pruebas en emulador</h2>
-      <p class="hint">
-        Temporal para probar roles de Pieza 1 antes de implementar el código de un solo uso (Pieza 2).
-        Requiere haber cargado la semilla inicial (<code>usuarios.csv</code> e <code>inventario_inicial.csv</code>).
-      </p>
-      <form id="form-login-emu" class="inline-form">
-        <label for="login-email">Correo sintético autorizado</label>
-        <input id="login-email" type="email" list="usuarios-sugeridos" value="coordinadora@ejemplo.invalid" required>
-        <datalist id="usuarios-sugeridos">
-          <option value="coordinadora@ejemplo.invalid"></option>
-          <option value="admin@ejemplo.invalid"></option>
-          <option value="profesor01@ejemplo.invalid"></option>
-        </datalist>
-        <button type="submit" class="btn">Entrar (emulador)</button>
+      <h2>Acceso con código</h2>
+      <p class="hint">Escribe tu correo autorizado y te enviaremos un código de un solo uso.</p>
+      <form id="form-solicitar" class="inline-form">
+        <label for="login-email">Correo</label>
+        <input id="login-email" type="email" autocomplete="email" maxlength="254" required>
+        <button type="submit" class="btn">Enviar código</button>
+      </form>
+      <form id="form-verificar" class="inline-form hidden">
+        <label for="login-codigo">Código de 6 dígitos</label>
+        <input id="login-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button type="submit" class="btn">Entrar</button>
       </form>
       <p id="login-status" class="status" role="status"></p>
     </section>
@@ -122,7 +119,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section id="listado-panel" class="card hidden">
         <div class="section-head">
           <h2>Listado de Portátiles</h2>
           <label class="inline-filter">

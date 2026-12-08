@@ -9,7 +9,8 @@ import {
   serverTimestamp,
   setDoc
 } from "firebase/firestore";
-import { auth, db, getFunctionsBaseUrl } from "./firebase.js";
+import { httpsCallable } from "firebase/functions";
+import { auth, db, functions } from "./firebase.js";
 import { idDesdeEmail, nombreDuplicado, normalizarSlug, ordenParaCarro } from "./inventario.js";
 
 const el = (id) => document.getElementById(id);
@@ -21,6 +22,7 @@ let usuariosLista = [];
 let unsubCarros = null;
 let unsubPortatiles = null;
 let unsubUsuarios = null;
+let unsubPerfil = null;
 
 function mostrarEstado(targetId, texto, esError = false) {
   const node = el(targetId);
@@ -54,6 +56,8 @@ function detenerSuscripciones() {
   if (unsubCarros) unsubCarros();
   if (unsubPortatiles) unsubPortatiles();
   if (unsubUsuarios) unsubUsuarios();
+  if (unsubPerfil) unsubPerfil();
+  unsubPerfil = null;
   unsubCarros = null;
   unsubPortatiles = null;
   unsubUsuarios = null;
@@ -259,25 +263,65 @@ function iniciarSuscripciones() {
   }
 }
 
-el("form-login-emu").addEventListener("submit", async (e) => {
+const solicitarCodigo = httpsCallable(functions, "solicitarCodigo");
+const verificarCodigo = httpsCallable(functions, "verificarCodigo");
+
+el("form-solicitar").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = el("login-email").value.trim().toLowerCase();
+  const boton = e.submitter;
+  boton.disabled = true;
   try {
-    const resp = await fetch(`${getFunctionsBaseUrl()}/iniciarSesionEmulador`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email })
+    const { data } = await solicitarCodigo({ email: el("login-email").value });
+    el("form-verificar").classList.remove("hidden");
+    el("login-codigo").value = "";
+    el("login-codigo").focus();
+    mostrarEstado("login-status", data.mensaje);
+  } catch {
+    mostrarEstado("login-status", "No se ha podido conectar. Inténtalo de nuevo.", true);
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+el("form-verificar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const { data } = await verificarCodigo({
+      email: el("login-email").value,
+      codigo: el("login-codigo").value.trim()
     });
-    const data = await resp.json();
-    if (!resp.ok) {
-      throw new Error(data.error || "No autorizado");
-    }
     await signInWithCustomToken(auth, data.token);
-    mostrarEstado("login-status", `Sesión iniciada como ${data.usuario.email}`);
   } catch (err) {
     mostrarEstado("login-status", err.message, true);
   }
 });
+
+// En un equipo compartido no deben quedar datos de la sesión anterior en la página.
+function vaciarDatos() {
+  carrosLista = [];
+  portatilesLista = [];
+  usuariosLista = [];
+  ["resumen-carros", "tabla-portatiles", "tabla-usuarios", "alerta-incompletos"].forEach((id) => {
+    el(id).textContent = "";
+  });
+  el("form-solicitar").reset();
+  el("form-verificar").reset();
+  el("form-verificar").classList.add("hidden");
+  el("login-status").textContent = "";
+  limpiarFormCarro();
+  limpiarFormPortatil();
+  el("form-usuario").reset();
+}
+
+function mostrarSinSesion() {
+  usuarioActual = null;
+  detenerSuscripciones();
+  vaciarDatos();
+  el("user-badge").textContent = "Sin sesión";
+  el("btn-logout").classList.add("hidden");
+  el("app-content").classList.add("hidden");
+  el("login-panel").classList.remove("hidden");
+}
 
 el("btn-logout").addEventListener("click", () => signOut(auth));
 el("filtro-carro").addEventListener("change", renderPortatiles);
@@ -389,28 +433,23 @@ el("form-usuario").addEventListener("submit", async (e) => {
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
-    usuarioActual = null;
-    detenerSuscripciones();
-    el("user-badge").textContent = "Sin sesión";
-    el("btn-logout").classList.add("hidden");
-    el("app-content").classList.add("hidden");
-    el("login-panel").classList.remove("hidden");
+    mostrarSinSesion();
     return;
   }
 
-  const tokenResult = await user.getIdTokenResult();
-  usuarioActual = {
-    uid: user.uid,
-    rol: tokenResult.claims.rol || "profesor",
-    email: tokenResult.claims.email || user.uid
-  };
-
-  el("user-badge").textContent = `${usuarioActual.email} (${usuarioActual.rol})`;
+  const { claims } = await user.getIdTokenResult();
+  if (!claims.rol) {
+    await signOut(auth);
+    return;
+  }
+  usuarioActual = { uid: user.uid, rol: claims.rol };
+  el("user-badge").textContent = usuarioActual.rol;
   el("btn-logout").classList.remove("hidden");
   el("login-panel").classList.add("hidden");
   el("app-content").classList.remove("hidden");
   el("tic-panel").classList.toggle("hidden", !esGestor());
   el("usuarios-panel").classList.toggle("hidden", !esGestor());
+  el("listado-panel").classList.toggle("hidden", !esGestor());
 
   const selectRol = el("usuario-rol");
   Array.from(selectRol.options).forEach((opt) => {
@@ -421,4 +460,18 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   iniciarSuscripciones();
+
+  // Si la ficha se desactiva o cambia de rol, las reglas deniegan: se cierra la sesión.
+  unsubPerfil = onSnapshot(
+    doc(db, "usuarios", user.uid),
+    (snap) => {
+      const ficha = snap.data();
+      if (!ficha || ficha.activo !== true || ficha.rol !== claims.rol) {
+        signOut(auth);
+        return;
+      }
+      el("user-badge").textContent = `${ficha.email} (${ficha.rol})`;
+    },
+    () => signOut(auth)
+  );
 });
