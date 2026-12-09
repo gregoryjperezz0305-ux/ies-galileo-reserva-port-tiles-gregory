@@ -307,7 +307,10 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
     const portatil = doc(coord, "portatiles", "A_BIBLIO_1");
     await assertFails(updateDoc(portatil, { notas: "sin traza" }));
     await assertFails(updateDoc(portatil, { notas: "otro autor", updatedBy: "admin-01", updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(portatil, { notas: "hora del cliente", updatedBy: "coord-01", updatedAt: Timestamp.now() }));
+    // Una hora puesta por el cliente (aquí, la de ayer). Con Timestamp.now() la prueba era inestable:
+    // en el emulador puede coincidir en el mismo milisegundo con request.time.
+    const ayer = Timestamp.fromMillis(Date.now() - 86_400_000);
+    await assertFails(updateDoc(portatil, { notas: "hora del cliente", updatedBy: "coord-01", updatedAt: ayer }));
     await assertSucceeds(updateDoc(portatil, { notas: "bien", ...traza("coord-01") }));
     await assertFails(updateDoc(doc(coord, "carros", "A"), { nombre: "Biblio", updatedBy: "x", updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(coord, "usuarios", "prof-01"), { activo: false }));
