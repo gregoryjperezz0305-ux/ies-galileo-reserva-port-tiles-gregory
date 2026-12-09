@@ -6,7 +6,7 @@ import {
   initializeTestEnvironment,
   RulesTestEnvironment
 } from "@firebase/rules-unit-testing";
-import { doc, getDoc, getDocs, collection, query, setDoc, updateDoc, where } from "firebase/firestore";
+import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
 const PROJECT_ID = "demo-reserva-portatiles";
@@ -214,6 +214,41 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
     await assertFails(getDoc(doc(prof, "reservas", "ajena")));
     await assertFails(getDocs(collection(prof, "reservas")));
     await assertSucceeds(getDocs(collection(como("coord-01", "coordinadora_tic"), "reservas")));
+  });
+
+  it("los préstamos solo los escribe el servidor y el profesor no los ve", async () => {
+    const nuevo = { portatilId: "A_BIBLIO_1", estado: "activo", alumnoNombre: "Alumno Ficticio 01" };
+    for (const db of [como("prof-01", "profesor"), como("coord-01", "coordinadora_tic"), como("admin-01", "admin")]) {
+      await assertFails(setDoc(doc(db, "prestamos", "nuevo"), nuevo));
+      await assertFails(updateDoc(doc(db, "prestamos", "p1"), { estado: "devuelto" }));
+    }
+    await assertSucceeds(getDoc(doc(como("admin-01", "admin"), "prestamos", "p1")));
+    await assertFails(getDoc(doc(como("prof-01", "profesor"), "prestamos", "p1")));
+  });
+
+  it("el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones", async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), "portatiles", "A_BIBLIO_2"), {
+        carroId: "A",
+        nombre: "BIBLIO 2",
+        estado: "prestado",
+        notas: "",
+        activo: true
+      });
+    });
+    const equipo = { carroId: "A", nombre: "BIBLIO 9", estado: "prestado", notas: "", activo: true };
+    for (const db of [como("coord-01", "coordinadora_tic"), como("admin-01", "admin")]) {
+      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_1"), { estado: "prestado" }));
+      await assertFails(setDoc(doc(db, "portatiles", "A_BIBLIO_9"), equipo));
+      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { estado: "disponible" }));
+      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { estado: "mantenimiento" }));
+      await assertFails(deleteDoc(doc(db, "portatiles", "A_BIBLIO_2")));
+      // Sí puede tocar las notas de un equipo prestado sin cambiar su estado.
+      await assertSucceeds(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { notas: "Cargador aparte" }));
+    }
+    const coord = como("coord-01", "coordinadora_tic");
+    await assertSucceeds(updateDoc(doc(coord, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento" }));
+    await assertSucceeds(updateDoc(doc(coord, "portatiles", "A_BIBLIO_1"), { estado: "disponible" }));
   });
 
   it("las reservas, franjas y cerrojos solo los escribe el servidor", async () => {
