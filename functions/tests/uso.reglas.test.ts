@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { componerConfirmacion, escaparHtml, NORMAS_RESERVA } from "../src/correos/confirmacion";
+import { AVISO_4_SEMANAS, componerConfirmacion, escaparHtml, NORMAS_RESERVA } from "../src/correos/confirmacion";
 import { esCuartaSemanaSeguida, motivoFueraDePlazo, semanasAnteriores } from "../src/reservas/reglas";
 import { restarDias } from "../src/reservas/tiempo";
 import * as web from "../../frontend/src/reservas.js";
@@ -118,6 +118,10 @@ describe("Pieza 5 · Correo de confirmación", () => {
     const { asunto } = componerConfirmacion({ ...datos, profesorNombre: "x\r\nBcc: otro@ejemplo.invalid" });
     expect(asunto).not.toMatch(/[\r\n]/);
     expect(asunto).not.toContain("Bcc");
+  });
+
+  it("la pantalla muestra el mismo aviso que el correo", () => {
+    expect(web.AVISO_4_SEMANAS).toBe(AVISO_4_SEMANAS);
   });
 
   it("añade el aviso de uso reiterado cuando toca", () => {

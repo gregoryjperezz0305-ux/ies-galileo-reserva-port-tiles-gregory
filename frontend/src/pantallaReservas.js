@@ -2,7 +2,7 @@
 import { collection, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
 import { db, functions } from "./firebase.js";
-import { ahoraEnMadrid, equiposConIncidencia, horaLimiteCancelacion, hoyEnMadrid, sumarUnMes } from "./reservas.js";
+import { AVISO_4_SEMANAS, ahoraEnMadrid, equiposConIncidencia, horaLimiteCancelacion, hoyEnMadrid, sumarUnMes } from "./reservas.js";
 
 const el = (id) => document.getElementById(id);
 const consultar = httpsCallable(functions, "consultarDisponibilidad");
@@ -97,6 +97,9 @@ function pintarFranjas() {
 
 function pedirDisponibilidad() {
   clearTimeout(temporizador);
+  // Regla del mes: si la página sigue abierta al cambiar de día, los límites se mueven.
+  const hoy = hoyEnMadrid();
+  Object.assign(el("reserva-fecha"), { min: hoy, max: sumarUnMes(hoy) });
   temporizador = setTimeout(async () => {
     const fecha = el("reserva-fecha").value;
     const franjaId = el("reserva-franja").value;
@@ -173,10 +176,15 @@ async function reservar(peticion) {
   enviando = true;
   pintarDisponibilidad();
   try {
-    await crear({ ...peticion, fecha, franjaId, observaciones: el("reserva-observaciones").value });
+    const { data } = await crear({ ...peticion, fecha, franjaId, observaciones: el("reserva-observaciones").value });
     peticion.portatilIds?.forEach((id) => seleccion.delete(id));
     el("reserva-observaciones").value = "";
-    estado("reserva-status", `Reserva confirmada: ${fecha}, ${textoFranja(franjaId)}, carro ${peticion.carroId}.`);
+    const correo =
+      data.correo === "enviado"
+        ? "Te hemos enviado un correo con los detalles y las normas de uso."
+        : "No se ha podido enviar el correo de confirmación, pero la reserva está guardada.";
+    const aviso = data.aviso4Semanas ? ` ${AVISO_4_SEMANAS}` : "";
+    estado("reserva-status", `Reserva confirmada: ${fecha}, ${textoFranja(franjaId)}, carro ${peticion.carroId}. ${correo}${aviso}`);
   } catch (err) {
     estado("reserva-status", mensajeDe(err), true);
   } finally {
@@ -190,6 +198,7 @@ function tarjetaReserva(r, proxima) {
   fila.appendChild(nodo("strong", `${r.fecha} · ${textoFranja(r.franjaId)} · ${textoEquipos(r)}`));
   fila.appendChild(nodo("div", `Estado: ${ESTADOS[r.estado] ?? r.estado}`));
   if (r.observaciones) fila.appendChild(nodo("div", `Observaciones: ${r.observaciones}`, "hint"));
+  if (r.aviso4Semanas && proxima) fila.appendChild(nodo("div", "4.ª semana seguida en este día y franja", "badge warn"));
   if (!proxima) return fila;
 
   const averiados = equiposConIncidencia(r, portatiles);
