@@ -31,17 +31,31 @@ service cloud.firestore {
       return isAdmin() || isCoordinadora();
     }
 
+    // RNF3: quien escribe desde el navegador queda como autor, con la hora del servidor.
+    function trazado(data) {
+      return data.updatedBy == request.auth.uid && data.updatedAt == request.time;
+    }
+
+    function textoOpcional(data, campo, maximo) {
+      return !(campo in data) || (data[campo] is string && data[campo].size() <= maximo);
+    }
+
     function validCarro(data) {
       return data.keys().hasAll(['nombre', 'modo', 'activo'])
+        && data.keys().hasOnly(['id', 'nombre', 'modo', 'activo', 'orden', 'updatedBy', 'updatedAt'])
         && data.nombre is string
         && data.nombre.size() > 0
         && data.nombre.size() <= 100
         && data.modo in ['reserva', 'prestamo', 'ambos']
-        && data.activo is bool;
+        && data.activo is bool
+        && (!('orden' in data) || data.orden is number)
+        && trazado(data);
     }
 
     function validPortatil(data) {
       return data.keys().hasAll(['carroId', 'nombre', 'estado', 'activo'])
+        && data.keys().hasOnly(['id', 'carroId', 'nombre', 'numeroSerie', 'numeroEduca', 'estado', 'notas',
+          'activo', 'updatedBy', 'updatedAt'])
         && data.carroId is string
         && data.carroId.size() > 0
         && data.nombre is string
@@ -49,17 +63,31 @@ service cloud.firestore {
         && data.nombre.size() <= 100
         && data.estado in ['disponible', 'prestado', 'mantenimiento']
         && data.activo is bool
-        && (!('notas' in data) || (data.notas is string && data.notas.size() <= 300));
+        && textoOpcional(data, 'numeroSerie', 80)
+        && textoOpcional(data, 'numeroEduca', 80)
+        && textoOpcional(data, 'notas', 300)
+        && trazado(data);
     }
 
     function validUsuario(data) {
       return data.keys().hasAll(['email', 'nombre', 'rol', 'activo'])
+        && data.keys().hasOnly(['email', 'nombre', 'rol', 'activo', 'updatedBy', 'updatedAt', 'createdAt',
+          'bloqueadoHasta'])
         && data.email is string
-        && data.email.size() > 3
+        && data.email.size() <= 254
+        && data.email.matches('^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z]{2,}$')
         && data.nombre is string
         && data.nombre.size() > 0
+        && data.nombre.size() <= 100
         && data.rol in ['profesor', 'coordinadora_tic', 'admin']
-        && data.activo is bool;
+        && data.activo is bool
+        && trazado(data);
+    }
+
+    // La penalización (bloqueadoHasta) solo la ponen y la quitan las Functions, nunca el navegador.
+    function sinTocarBloqueo() {
+      return request.resource.data.get('bloqueadoHasta', null)
+        == (resource == null ? null : resource.data.get('bloqueadoHasta', null));
     }
 
     match /carros/{carroId} {
@@ -85,8 +113,10 @@ service cloud.firestore {
     match /usuarios/{uid} {
       allow read: if isTicOrAdmin() || (activo() && request.auth.uid == uid);
       allow create: if validUsuario(request.resource.data)
+        && sinTocarBloqueo()
         && (isAdmin() || (isCoordinadora() && request.resource.data.rol == 'profesor'));
       allow update: if validUsuario(request.resource.data)
+        && sinTocarBloqueo()
         && (isAdmin()
           || (isCoordinadora()
             && resource.data.rol == 'profesor'
