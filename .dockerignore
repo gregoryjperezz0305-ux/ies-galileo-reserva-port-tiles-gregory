@@ -1,0 +1,15 @@
+# Nada de secretos, dependencias del anfitrión ni datos locales dentro de la imagen.
+.git
+**/node_modules
+**/lib
+**/dist
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+**/*-debug.log*
+.firebase
+emulator-data
+.claude

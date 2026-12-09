@@ -1,7 +1,29 @@
-# Correo local para desarrollo: nada sale a internet. Interfaz en http://127.0.0.1:8025
+# Desarrollo local: nada sale a internet y todos los puertos se publican solo en 127.0.0.1.
+#   npm run mail                 → solo Mailpit (bandeja en http://127.0.0.1:8025)
+#   docker compose up -d --build → Mailpit + la aplicación con los emuladores (web en http://127.0.0.1:5000)
 services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
+
+  app:
+    build: .
+    depends_on:
+      - mailpit
+    environment:
+      # Solo configuración local, sin secretos: en los emuladores el secreto del código es fijo.
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_FROM: "Reservas IES Galileo (local) <reservas@ejemplo.invalid>"
+      MAILPIT_API: http://mailpit:8025/api/v1
+    ports:
+      - "127.0.0.1:5000:5000"
+      - "127.0.0.1:4000:4000"
+      - "127.0.0.1:5001:5001"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9099:9099"
+      - "127.0.0.1:4400:4400"
+      - "127.0.0.1:4500:4500"
+      - "127.0.0.1:9150:9150"
