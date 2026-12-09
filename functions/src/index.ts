@@ -10,6 +10,8 @@ import {
   verificarCodigo as verificar
 } from "./acceso/servicio";
 import { ErrorNegocio } from "./comun/errores";
+import { enviarConfirmacion } from "./correos/servicio";
+import { crearEnviadorSmtp } from "./correos/smtp";
 import { crearPrestamo as prestar, devolverPrestamo as devolver } from "./prestamos/servicio";
 import {
   cancelarReserva as cancelar,
@@ -83,8 +85,13 @@ export const consultarDisponibilidad = onCall((request) =>
   conSesion(request, () => consultar(getFirestore(), request.data?.fecha, request.data?.franjaId))
 );
 
+// El correo sale con la reserva ya guardada: si el SMTP falla, queda pendiente de reintento.
 export const crearReserva = onCall((request) =>
-  conSesion(request, (uid) => crear(getFirestore(), uid, request.data))
+  conSesion(request, async (uid) => {
+    const resultado = await crear(getFirestore(), uid, request.data);
+    const correo = await enviarConfirmacion(getFirestore(), resultado.reservaId, (m) => crearEnviadorSmtp()(m));
+    return { ...resultado, correo };
+  })
 );
 
 export const cancelarReserva = onCall((request) =>
