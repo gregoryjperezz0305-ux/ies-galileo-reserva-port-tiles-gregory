@@ -11,21 +11,22 @@
     "test:e2e": "npm run build && firebase emulators:exec --only auth,functions,firestore --project demo-reserva-portatiles \"npx vitest run --no-file-parallelism tests/acceso.e2e.test.ts tests/reservas.e2e.test.ts tests/prestamos.e2e.test.ts tests/uso.e2e.test.ts\""
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "dependencies": {
-    "firebase-admin": "^12.7.0",
-    "firebase-functions": "^6.1.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0",
     "nodemailer": "^10.6.4"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^3.0.4",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^22.10.0",
     "@types/nodemailer": "^7.0.12",
-    "firebase": "^10.14.1",
+    "firebase": "^13.5.0",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "private": true
 }
