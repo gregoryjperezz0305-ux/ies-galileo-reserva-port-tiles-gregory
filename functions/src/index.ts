@@ -1,4 +1,5 @@
 import { CallableRequest, HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
+import { onSchedule } from "firebase-functions/v2/scheduler";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -10,6 +11,7 @@ import {
   verificarCodigo as verificar
 } from "./acceso/servicio";
 import { ErrorNegocio } from "./comun/errores";
+import { purgarDatosCaducados as purgar } from "./privacidad/purga";
 import { enviarConfirmacion } from "./correos/servicio";
 import { crearEnviadorSmtp } from "./correos/smtp";
 import { crearPrestamo as prestar, devolverPrestamo as devolver } from "./prestamos/servicio";
@@ -112,3 +114,10 @@ export const devolverPrestamo = onCall((request) =>
     return { ok: true };
   })
 );
+
+// Conservación limitada (docs/datos.md): cada noche se borra o anonimiza lo caducado.
+// En los emuladores no se dispara sola (no hay Pub/Sub); su lógica se prueba en privacidad.emulator.test.ts.
+export const purgarCaducados = onSchedule({ schedule: "every day 03:00", timeZone: "Europe/Madrid" }, async () => {
+  const resultado = await purgar(getFirestore());
+  console.log("Purga de datos caducados", resultado);
+});
