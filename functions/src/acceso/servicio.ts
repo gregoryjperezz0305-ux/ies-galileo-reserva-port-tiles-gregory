@@ -66,8 +66,8 @@ export async function solicitarCodigo(deps: Dependencias, valorEmail: unknown): 
     const previo = aRegistro((await tx.get(ref)).data());
     if (!puedeEnviar(previo, ahora)) return false;
     const mismaVentana = previo !== undefined && ahora - previo.ventanaDesde < VENTANA_ENVIOS_MS;
+    // Sin el correo en claro: el id ya es su HMAC y nadie necesita leerlo de aquí.
     tx.set(ref, {
-      email,
       codigoHash,
       caducaEn: Timestamp.fromMillis(ahora + CADUCIDAD_MS),
       intentos: 0,

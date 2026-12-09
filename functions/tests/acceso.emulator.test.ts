@@ -70,6 +70,15 @@ describe("Pieza 2 · Servicio de acceso contra Firestore Emulator", () => {
     expect(JSON.stringify(doc.data())).not.toContain(enviados[0].codigo);
   });
 
+  it("Fase 4 · el registro del código no guarda el correo en claro (minimización)", async () => {
+    await solicitarCodigo(deps, PROFE);
+    const [doc] = (await db.collection("otp_codigos").get()).docs;
+    expect(JSON.stringify(doc.data()).toLowerCase()).not.toContain("profesor01");
+    expect(doc.data()).not.toHaveProperty("email");
+    // Sin ese campo el acceso sigue funcionando.
+    expect(await verificarCodigo(deps, PROFE, enviados[0].codigo)).toBeTruthy();
+  });
+
   it.each([
     "desconocido@ejemplo.invalid",
     "profesor.01@ejemplo.invalid",
