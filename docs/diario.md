@@ -237,3 +237,48 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de mi revisión. Las pull requests de `pieza-4`, `pieza-5` y `fase3-cierre` se unen desde GitHub.
 - **Decisión y por qué:** La skill vive en formato Antigravity, con un puntero sin contenido para Claude Code, para no mantener dos versiones. El resumen lo da un script y no el agente, porque es determinista y se puede probar con logs guardados.
 - **Commit(s) relacionados:** `b5132cc` y el commit de esta entrada.
+
+### 2026-12-10 · Fase 4 · Seguridad, Docker y plan de despliegue
+
+- **Objetivo:**
+  - Pasar la lista de seguridad de `guia/04-calidad-seguridad-despliegue.md` y probar lo que se corrija.
+  - Hacer un `Dockerfile` con los emuladores, probado por dentro.
+  - Escribir `.env.example`, `docs/seguridad.md` y `docs/despliegue.md`.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `guia/04-calidad-seguridad-despliegue.md`, `docs/datos.md` (inventario de la Fase 1), `firestore.rules` y sus pruebas, el historial de Git y Mailpit ya encendido en Docker.
+- **Prompt:**
+  > P10 · Fase 4 (seguridad y Docker). Haz la Fase 4 según guia/04-calidad-seguridad-despliegue.md: pasa la lista de seguridad (secretos en el historial, validación de entradas, reglas de Firestore por rol: el profesor no lee préstamos y el navegador no escribe penalizaciones; login con caducidad e intentos; escapado en pantalla y en correos; nada de datos personales en logs) y añade pruebas de lo que corrijas. Crea un Dockerfile que arranque la app con los emuladores, constrúyelo, ejecútalo y comprueba que las pruebas pasan dentro. Crea .env.example, docs/seguridad.md y docs/despliegue.md (plan Blaze, variables por nombre, despliegue de reglas, funciones y hosting, remitente real y carga de inventario y usuarios). Entrada en el diario. Commit y push.
+- **Qué devolvió:**
+  - **Comprobación previa:** `main` tenía las piezas 4 y 5, pero **no** `fase3-cierre`. Con Mailpit, `npm test` dio por primera vez todo en verde (67/67/10): quedaron comprobados el acceso y el correo de confirmación.
+  - **Rama `fase-4`.** Defectos encontrados por la lista de seguridad (`docs/revision-critica.md`, 22–27):
+    - la coordinadora podía escribir la penalización;
+    - las reglas no exigían la traza y aceptaban campos sin lista ni límite;
+    - se guardaba el correo en claro junto al código;
+    - nada se borraba nunca;
+    - la sesión no caducaba en ordenadores compartidos;
+    - una prueba usaba un teléfono no sintético.
+
+    Las correcciones llevan pruebas escritas antes, salvo la de la sesión, que solo se puede comprobar a mano.
+  - **Dependencias:** Firebase y las herramientas de prueba al día, con Node 22. `npm audit` pasa de 19 avisos (8 de producción en Functions y 11 en la web, más los de desarrollo) a 0.
+  - **Contenedores:** `Dockerfile` y `docker-compose.yml` con la app y Mailpit.
+  - **Documentos:** `docs/seguridad.md`, `docs/despliegue.md` y los `.env.example`.
+- **Qué hubo que corregir:**
+  - Al subir `vitest`, `npm` se negó dos veces por dependencias *peer*. Se leyó el informe en vez de forzar, y se subieron juntos los tres paquetes.
+  - La prueba «hora del cliente» era inestable y falló en la ejecución final: se corrigió y se verificó rompiendo la regla.
+  - El primer intento de medir los datos tras reiniciar el contenedor consultó Firestore antes de que arrancara.
+  - Un `curl` al websocket de la UI se quedó colgado sin límite de tiempo.
+  - En `revision-critica.md` había caracteres U+2028 literales de una entrada anterior.
+- **Qué revisaste y qué encontraste:**
+  - `npm test` en local: 67 / 75 / 10 en verde.
+  - `docker compose run --rm app npm test` con la imagen final: 67 / 75 / 10 en verde.
+  - El contenedor sirve la web y la UI, se ejecuta como `node` y envía el código de acceso al Mailpit de Compose.
+  - Tras reiniciarlo, Firestore pasa de 14 usuarios a 0: los datos de los emuladores están en memoria.
+  - Para liberar los puertos se detuvo el contenedor `mailpit` arrancado a mano, sin borrarlo.
+  - Nada de `docs/despliegue.md` se ha probado contra un proyecto real. No se ha ejecutado `firebase deploy`.
+- **Qué hiciste:** Pendiente de mi revisión. Antes, unir la PR de `fase3-cierre`, porque `fase-4` sale de ella.
+- **Decisión y por qué:**
+  - No se reescribe el historial por el teléfono inventado: es un número falso y la rama ya está publicada.
+  - Las variables secretas van a Secret Manager. Declararlas en el código queda pendiente hasta probar el emulador con `.secret.local`.
+  - Los puertos de Compose se publican solo en `127.0.0.1`.
+  - La semilla sigue negándose a escribir en producción. La carga real se hará con un script aparte, con ensayo previo, que aún no existe.
+- **Commit(s) relacionados:** de `54ff543` al commit de esta entrada.

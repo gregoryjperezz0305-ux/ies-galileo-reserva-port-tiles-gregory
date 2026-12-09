@@ -22,9 +22,22 @@ La IA **no forma parte del producto**: ayuda a construirlo. Lo que se evalúa es
 4. La coordinadora TIC podrá gestionar el inventario vivo y registrar préstamos de equipos al alumnado.
 5. Conserjería y docentes confirmarán recogidas y devoluciones por QR, con avisos y recordatorios automáticos por correo.
 
+## Arranque con Docker (sin instalar nada más)
+
+Con Docker basta un comando. Arranca Mailpit y la aplicación con todos los emuladores. Los puertos se publican solo en `127.0.0.1`:
+
+```bash
+docker compose up -d --build              # la primera vez tarda unos minutos (descarga Java y los emuladores)
+docker compose exec app npm run seed      # carga el inventario, los usuarios y las franjas
+docker compose run --rm app npm test      # todas las pruebas, dentro de otro contenedor
+docker compose down                       # apagar
+```
+
+Las direcciones son las mismas que en local: la web en `http://127.0.0.1:5000`, la Emulator UI en `http://127.0.0.1:4000` y Mailpit en `http://127.0.0.1:8025`. **Los datos de los emuladores se pierden al reiniciar el contenedor** (están en memoria). Mailpit conserva sus correos mientras su contenedor siga encendido. Si ya tienes otro Mailpit en los puertos 1025 u 8025, apágalo antes.
+
 ## Arranque local (emuladores de Firebase)
 
-Requisitos previos en local: **Node.js 20+**, **Java 21+** (requisito de `firebase-tools` para los emuladores de Firestore/Auth) **Firebase CLI** (`npm install -g firebase-tools`) y **Docker** (para Mailpit; en Windows necesita WSL 2).
+Requisitos previos en local: **Node.js 22+**, **Java 21+** (requisito de `firebase-tools` para los emuladores de Firestore/Auth) **Firebase CLI** (`npm install -g firebase-tools`) y **Docker** (para Mailpit; en Windows necesita WSL 2).
 
 La primera vez, instala las dependencias de `functions/` y `frontend/`:
 
@@ -57,7 +70,7 @@ La carga solo crea lo que no existe. Los datos se pierden al apagar los emulador
 - Aplicación: `http://127.0.0.1:5000`. Escribe `coordinadora@ejemplo.invalid` y copia el código de la bandeja de Mailpit.
 - Interfaz de emuladores (Emulator UI): `http://127.0.0.1:4000`
 
-Fuera del emulador son obligatorias las variables de `functions/.env.example`.
+Fuera del emulador son obligatorias las variables de `functions/.env.example`. Los nombres de todas las variables están en [`.env.example`](.env.example) y se explican en [`docs/despliegue.md`](docs/despliegue.md).
 
 ## Pruebas
 
@@ -87,12 +100,13 @@ node .agents/skills/probar-emuladores/scripts/resumir.mjs npm-test.log
 | Pieza | Estado |
 | --- | --- |
 | 1 · Inventario y administración | Hecha |
-| 2 · Acceso por código y roles | Hecha (falta comprobarla con Mailpit) |
+| 2 · Acceso por código y roles | Hecha |
 | 3 · Reservas y disponibilidad | Hecha (incluye la cancelación hasta 1 hora antes) |
 | 4 · Préstamos al alumnado | Hecha (sin recorrido en navegador) |
-| 5 · Reglas de uso y correos | Nivel mínimo hecho: regla del mes, aviso de la 4.ª semana y correo de confirmación (falta comprobar el correo con Mailpit). Ampliación pendiente. |
+| 5 · Reglas de uso y correos | Nivel mínimo hecho: regla del mes, aviso de la 4.ª semana y correo de confirmación. Ampliación pendiente. |
+| Fase 4 · Seguridad y Docker | Hecha: revisión en [`docs/seguridad.md`](docs/seguridad.md), plan en [`docs/despliegue.md`](docs/despliegue.md) y `Dockerfile` |
 
-Última ejecución completa (2026-12-09, sin Mailpit): unitarias 67/67, emulador 67/67, extremo a extremo 7 en verde y 3 que dependen de Mailpit (1 fallida y 2 omitidas). El detalle de cada pieza está en [`docs/diario.md`](docs/diario.md).
+Última ejecución completa (2026-12-10, con Mailpit, en local y dentro del contenedor): unitarias 67/67, emulador 75/75 y extremo a extremo 10/10. El detalle de cada pieza está en [`docs/diario.md`](docs/diario.md).
 
 ## Cómo se ha trabajado
 
@@ -110,7 +124,8 @@ node .agents/skills/probar-emuladores/scripts/resumir.mjs npm-test.log
 - [`data/inventario_inicial.csv`](data/inventario_inicial.csv): los 55 portátiles del centro en tres carros.
 - [`datos-sinteticos/`](datos-sinteticos): usuarios y alumnos ficticios para probar (`@ejemplo.invalid`, teléfonos `600 000 0XX`).
 - [`data/franjas.json`](data/franjas.json): el horario de franjas que carga `npm run seed`.
-- [`docs/`](docs): especificación, decisiones, diario, revisión crítica y agentes.
+- [`docs/`](docs): especificación, decisiones, diario, revisión crítica, agentes, seguridad y despliegue.
+- [`Dockerfile`](Dockerfile) y [`docker-compose.yml`](docker-compose.yml): la aplicación con los emuladores y Mailpit en contenedores.
 - [`CLAUDE.md`](CLAUDE.md) y [`GEMINI.md`](GEMINI.md): contexto y reglas para los agentes.
 - [`.agents/skills/`](.agents/skills) y [`.claude/skills/`](.claude/skills): skills del proyecto.
 - [`plantillas/diario.md`](plantillas/diario.md): plantilla del diario de prompts y decisiones.
@@ -123,7 +138,7 @@ node .agents/skills/probar-emuladores/scripts/resumir.mjs npm-test.log
 - La cuenta `reservasportatiles@iesgalileo.es`, que crea Jefatura de Estudios. Hasta entonces se trabaja con un servidor de correo local.
 - El texto definitivo de las normas de uso: de momento está el de `docs/correo_reserva.md`.
 - Del desarrollo:
-  - Repetir `npm test` con Mailpit encendido (acceso y correo de confirmación).
+  - Antes de desplegar: declarar los secretos y la región de las funciones, y escribir el script de carga real ([`docs/despliegue.md`](docs/despliegue.md)).
   - Recorrer en el navegador las pantallas de préstamos y del aviso de la 4.ª semana.
   - La ampliación de la Pieza 5: bloqueo en la 5.ª semana, penalización, QR y recordatorio de 24 h.
   - Lista completa en [`docs/revision-critica.md`](docs/revision-critica.md#pendiente-no-corregido).

@@ -2,14 +2,16 @@
 
 Defectos reales del código y de las pruebas generados con IA, sacados del historial de Git y de `docs/diario.md`. Cada uno dice qué era, cómo se detectó y cómo se corrigió.
 
-## Resumen: los cuatro más graves
+## Resumen: los más graves
 
 | # | Defecto | Riesgo real | Detectado por | Corregido en |
 | --- | --- | --- | --- | --- |
 | 2 | Reimportar el CSV pisaba el inventario y **reactivaba usuarios dados de baja**. | Alguien desactivado volvía a poder entrar. | Lectura de código; la prueba de «idempotencia» solo contaba documentos. | `5f47c5d` |
 | 7 | Las reglas dejaban leer el inventario a **cualquier cuenta autenticada** y no cortaban a los desactivados. | Acceso a datos sin estar en la lista del centro. | Pruebas de reglas escritas antes del cambio: 3 fallaron. | `57c0a13` |
 | 13 | Desde el inventario se podía poner o quitar `prestado` a mano. | Un portátil «disponible» con un préstamo activo: reservable mientras lo tiene un alumno. | Al diseñar las pruebas de la Pieza 4. | `a58fedc` |
-| 19 | El resumen de pruebas de la skill daba por limpias las unitarias cuando un fichero **no compilaba**. | Leer «0 fallos» con pruebas que no se habían ejecutado. | Probando la skill con una salida real. | este cierre |
+| 19 | El resumen de pruebas de la skill daba por limpias las unitarias cuando un fichero **no compilaba**. | Leer «0 fallos» con pruebas que no se habían ejecutado. | Probando la skill con una salida real. | cierre de la Fase 3 |
+| 22 | La coordinadora podía **poner o quitar la penalización** (`bloqueadoHasta`) desde la consola del navegador. | La regla de penalizaciones de `PLAN.md` dejaba de valer. | Lista de seguridad de la Fase 4. | `878221d` |
+| 26 | La sesión **no caducaba**: quedaba guardada en el navegador. | En un ordenador compartido del centro, quien llegaba después entraba con la cuenta anterior. | Lista de seguridad de la Fase 4 (login con caducidad). | `765f658` |
 
 Los defectos 14, 16 y 20 se repitieron: el agente cometió el mismo tipo de error (caracteres invisibles, comillas en `bash`) más de una vez. La prevención que funcionó fue comprobarlo a propósito después de cada edición.
 
@@ -55,7 +57,7 @@ Código generado con Claude Code el 2026-12-09.
 | # | Defecto | Cómo se detectó | Corrección | Comprobación |
 | --- | --- | --- | --- | --- |
 | 13 | Las reglas y la pantalla de inventario (Pieza 1) dejaban a la coordinadora poner o quitar `prestado` a mano y borrar un equipo prestado: el portátil y su préstamo activo dejaban de cuadrar. | Al diseñar las pruebas de la Pieza 4, comparando el inventario con los estados de la especificación. | `prestado` solo lo cambian las Functions; en la pantalla la opción queda desactivada y un equipo prestado no muestra «Mantenimiento». | `firestore.rules.test.ts`: falla con las reglas antiguas. |
-| 14 | El agente escribió en `prestamos/reglas.ts` los separadores de línea U+2028 y U+2029 como caracteres literales dentro de una expresión regular: el fichero no compilaba. | Primera ejecución de las pruebas unitarias. | Se escriben como ` ` y ` `. | `prestamos.reglas.test.ts` en verde. |
+| 14 | El agente escribió en `prestamos/reglas.ts` los separadores de línea U+2028 y U+2029 como caracteres literales dentro de una expresión regular: el fichero no compilaba. | Primera ejecución de las pruebas unitarias. | Se escriben como `\u2028` y `\u2029`. | `prestamos.reglas.test.ts` en verde. |
 | 15 | La lista de préstamos usaba clases CSS que no existen. | Repasando el código antes del commit. | Se quitaron. | Lectura de `styles.css`. |
 
 **Sobre las pruebas:** se rompió el código a propósito. Leyendo el portátil fuera de la transacción, la prueba de 4 préstamos simultáneos falla (salen bien varios). Con las reglas antiguas del inventario falla la prueba de `prestado`.
@@ -66,7 +68,7 @@ Código generado con Claude Code el 2026-12-09.
 
 | # | Defecto | Cómo se detectó | Corrección | Comprobación |
 | --- | --- | --- | --- | --- |
-| 16 | Se repitió el fallo 14: ` ` y ` ` quedaron como caracteres literales en `correos/confirmacion.ts`. | Comprobación de esos caracteres hecha a propósito tras lo ocurrido en la Pieza 4, antes de compilar. | Escritos como escapes. | `uso.reglas.test.ts` en verde. |
+| 16 | Se repitió el fallo 14: `\u2028` y `\u2029` quedaron como caracteres literales en `correos/confirmacion.ts`. | Comprobación de esos caracteres hecha a propósito tras lo ocurrido en la Pieza 4, antes de compilar. | Escritos como escapes. | `uso.reglas.test.ts` en verde. |
 | 17 | Tras el cambio de rama, Git dejó `reservas/servicio.ts` con finales CRLF: una edición por script se aplicó a medias (cambió la firma y no el cuerpo). | El script se detuvo al no encontrar un fragmento. | Se terminó con el editor y se compiló con `tsc`. | `tsc --noEmit` y pruebas en verde. |
 | 18 | Al documentar, `bash` tomó las comillas invertidas del texto como comandos: se perdieron palabras de la especificación e intentó ejecutar `normas.ts` (falló en la línea 1 sin efectos). | Mensajes de error de la terminal y repaso del `git diff`. | Texto corregido con el editor. | `git diff`. |
 
@@ -84,7 +86,30 @@ Código generado con Claude Code el 2026-12-09, probado con salidas reales de `n
 | 20 | Al generar un ejemplo, `bash` sustituyó el `$1` de una expresión regular (dentro de `node -e "…"`) por una cadena vacía. La mutación rompió la sintaxis en vez de quitar el escape, y el ejemplo de «aserción» salió como de «compilación». | El resumen clasificó el fallo como `[compilación]` cuando se esperaba `[prueba]`; el log mostraba la línea mutilada. | La mutación va en un script aparte, sin pasar por las comillas de `bash`. | `ejemplos/asercion.log` con 2 fallos `[prueba]`. |
 | 21 | En una ejecución, Vitest ejecutó 5 de los 6 ficheros unitarios sin ningún error (61 pruebas en vez de 67). No se reprodujo en 7 ejecuciones más. | Al sumar las cifras del resumen a mano: no cuadraban con las 67 conocidas. | No se ha encontrado la causa. El script compara los ficheros que pide el comando con los que Vitest dice haber ejecutado y avisa si no coinciden. | `ejemplos/asercion.log` conserva esa ejecución. |
 
+## Fase 4 · Seguridad y Docker
+
+Revisión completa en `docs/seguridad.md`. Aquí están solo los defectos: unos venían del código de las piezas anteriores y otros los cometió el agente en esta fase.
+
+| # | Defecto | Cómo se detectó | Corrección | Comprobación |
+| --- | --- | --- | --- | --- |
+| 22 | `validUsuario` aceptaba cualquier campo: la coordinadora y el admin podían escribir `bloqueadoHasta`. | Lista de seguridad: «el navegador no escribe penalizaciones». | `sinTocarBloqueo()` exige que el valor no cambie desde el cliente. | Prueba nueva que falló antes del cambio. |
+| 23 | Las reglas no exigían la traza (RNF3) y aceptaban campos inventados y textos sin límite en `numeroSerie`, `numeroEduca`, nombre y correo. Llevaba pendiente desde la Pieza 2. | Lista de seguridad: validación de entradas. | `hasOnly`, límites, formato del correo y `trazado()`. | 2 pruebas nuevas que fallaron antes del cambio. Las pruebas antiguas se adaptaron para enviar la traza. |
+| 24 | `otp_codigos` guardaba el correo en claro, contra la minimización de la Fase 1. Nadie lo leía. | Contraste con `docs/datos.md`. | Campo eliminado. | Prueba nueva que falló antes del cambio. |
+| 25 | Nada se borraba nunca: datos del alumno, `correos_log` y códigos caducados se conservaban más de lo que promete la Fase 1. | Contraste con `docs/datos.md`. | Función programada `purgarCaducados` (03:00, Madrid). | 4 pruebas contra el emulador. Sin el módulo fallaban. |
+| 26 | La sesión de Firebase se guardaba en `localStorage` sin caducidad. | Lista de seguridad: «login con caducidad». | `browserSessionPersistence`. | **Solo manual**: no hay pruebas en navegador. |
+| 27 | Una prueba usaba el teléfono `699 999 999`, fuera del rango sintético. | Búsqueda de datos personales en el historial. | `600 000 042`. El valor sigue en el historial. | `git grep` de teléfonos fuera de `600 000 0XX`: cero. |
+| 28 | Al subir a `vitest` 5, `npm` falló dos veces seguidas por dependencias *peer*: primero faltaba `vite` y después `@firebase/rules-unit-testing` 3 exigía `firebase` 10. | Lectura del informe `ERESOLVE` de `npm`. No se forzó con `--force` ni con `--legacy-peer-deps`. | Se subieron juntos `vitest`, `vite` y `@firebase/rules-unit-testing` 6. | `npm audit`: 0 avisos y 144 pruebas en verde. |
+| 29 | La prueba «hora del cliente» enviaba `Timestamp.now()` y esperaba un rechazo. En el emulador, `request.time` puede coincidir en el mismo milisegundo y la escritura pasaba: la prueba era **inestable**. | Pasó dos veces y falló en la ejecución final completa. | Se envía una hora claramente falsa (la de ayer), que es el ataque real. | 3 ejecuciones seguidas en verde. Al quitar la comprobación de la hora de la regla, la prueba falla. |
+
+Sobre el orden de TDD: la purga (25) se escribió en el mismo paso que su prueba. Para no saltarse el orden, antes de confirmar se quitó el módulo, se vio fallar la prueba y se confirmó la prueba sola.
+
 ## Pendiente (no corregido)
+
+- Fase 4: falta declarar `secrets` (`OTP_SECRET`, `SMTP_PASS`) en las funciones antes del primer despliegue, y la región en la UE (`docs/despliegue.md` §3).
+- Fase 4: no existe el script de carga de usuarios e inventario en producción (`docs/despliegue.md` §6.2).
+- Fase 4: la caducidad de la sesión al cerrar la pestaña solo se puede comprobar a mano.
+- Fase 4: las reservas no se purgan a fin de curso; aún no existe un cierre de curso.
+- Fase 4: la imagen Docker ocupa 1,9 GB (Java, emuladores y las dependencias de desarrollo necesarias para las pruebas).
 
 - Skill: el caso «puerto ocupado» se reconoce por el texto del error, pero no se ha probado con una salida real.
 - La causa del fichero que Vitest se saltó (21) sigue sin conocerse.
@@ -103,10 +128,7 @@ Código generado con Claude Code el 2026-12-09, probado con salidas reales de `n
 - La disponibilidad no se actualiza sola cuando reserva otra persona; el choque se detecta al confirmar.
 - No hay pantalla para editar las franjas.
 
-- `firestore.rules` no obliga a que `updatedBy` sea el usuario autenticado ni `updatedAt` la hora del servidor (RNF3).
-- El acceso solo se ha probado contra un receptor SMTP sustituto, no contra Mailpit.
 - Quien conozca el correo de un docente puede agotar sus 5 códigos y dejarle sin pedir otro durante una hora.
 - El identificador del usuario se deriva de su correo, así que no es un seudónimo como describe `docs/datos.md`.
-- `npm audit` mantiene un aviso moderado en `uuid`, dependencia de `firebase-admin`.
 - La importación de CSV solo existe como script; la pantalla no tiene el botón «Importar CSV» del boceto.
 - El botón «Mantenimiento» del listado no muestra el error si la escritura falla.
