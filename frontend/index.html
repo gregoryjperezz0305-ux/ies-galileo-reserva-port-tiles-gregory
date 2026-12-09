@@ -72,6 +72,47 @@
         <ul id="lista-incidencias-reserva" class="lista-reservas"></ul>
       </section>
 
+      <section id="prestamos-panel" class="card hidden">
+        <h2>Préstamos al alumnado</h2>
+        <h3>Nuevo préstamo</h3>
+        <form id="form-prestamo" class="grid-form">
+          <label>
+            Portátil disponible (carros de préstamo o ambos)
+            <select id="prestamo-portatil" required></select>
+          </label>
+          <label>
+            Alumno (nombre)
+            <input id="prestamo-nombre" type="text" required maxlength="100" autocomplete="off">
+          </label>
+          <label>
+            Curso
+            <input id="prestamo-curso" type="text" required maxlength="30" placeholder="2º ESO" autocomplete="off">
+          </label>
+          <label>
+            Grupo
+            <input id="prestamo-grupo" type="text" required maxlength="10" placeholder="A" autocomplete="off">
+          </label>
+          <label>
+            Teléfono de contacto
+            <input id="prestamo-telefono" type="tel" required maxlength="20" placeholder="600 000 000" autocomplete="off">
+          </label>
+          <label>
+            Inicio
+            <input id="prestamo-inicio" type="date" required>
+          </label>
+          <label>
+            Fin
+            <input id="prestamo-fin" type="date" required>
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn">Registrar préstamo</button>
+          </div>
+        </form>
+        <p id="prestamo-status" class="status" role="status"></p>
+        <h3>Préstamos activos</h3>
+        <ul id="lista-prestamos" class="lista-reservas"></ul>
+      </section>
+
       <section class="card">
         <div class="section-head">
           <h2>Estado actual del inventario</h2>
@@ -134,7 +175,7 @@
               Estado
               <select id="portatil-estado">
                 <option value="disponible">disponible</option>
-                <option value="prestado">prestado</option>
+                <option value="prestado" disabled>prestado (desde Préstamos)</option>
                 <option value="mantenimiento">mantenimiento</option>
               </select>
             </label>

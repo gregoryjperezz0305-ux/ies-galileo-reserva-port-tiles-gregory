@@ -43,3 +43,8 @@ export function inicioEnMadrid(fecha: string, hora: string): number {
   // Dos pasadas para acertar también en los días de cambio de hora.
   return deseado - desfase(deseado - desfase(deseado));
 }
+
+/** `fecha` menos `dias` días de calendario. */
+export function restarDias(fecha: string, dias: number): string {
+  return new Date(Date.parse(`${fecha}T00:00:00Z`) - dias * 86_400_000).toISOString().slice(0, 10);
+}

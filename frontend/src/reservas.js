@@ -40,3 +40,8 @@ export function ahoraEnMadrid(ahora = Date.now()) {
   }).format(ahora);
   return `${hoyEnMadrid(ahora)} ${hora}`;
 }
+
+// Mismo texto que el correo (functions/src/correos/confirmacion.ts).
+export const AVISO_4_SEMANAS =
+  "Aviso: es la 4.ª semana seguida que reservas este mismo día y franja. " +
+  "Según las normas del centro, a la 5.ª semana seguida no se podrá reservar.";

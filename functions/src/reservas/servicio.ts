@@ -1,26 +1,22 @@
 import { FieldValue, Firestore } from "firebase-admin/firestore";
-import { limpiarObservaciones, motivoFueraDePlazo, resolverSeleccion, sePuedeCancelar, situacionCarro } from "./reglas";
+import { ErrorNegocio as ErrorReserva, identificador } from "../comun/errores";
+import {
+  esCuartaSemanaSeguida,
+  limpiarObservaciones,
+  motivoFueraDePlazo,
+  resolverSeleccion,
+  semanasAnteriores,
+  sePuedeCancelar,
+  situacionCarro
+} from "./reglas";
 import { fechaValida } from "./tiempo";
 import { Franja, Ocupacion, SituacionCarro, TipoReserva } from "./tipos";
 
-type CodigoError = "invalid-argument" | "not-found" | "permission-denied" | "failed-precondition" | "aborted";
-
-/** Error con un mensaje que se puede enseñar al usuario tal cual. */
-export class ErrorReserva extends Error {
-  constructor(readonly codigo: CodigoError, mensaje: string) {
-    super(mensaje);
-  }
-}
+export { ErrorReserva };
 
 const ESTADOS_QUE_OCUPAN = ["confirmada", "recogida"];
-
-// Un identificador del cliente nunca puede cambiar la ruta del documento.
-function identificador(valor: unknown, campo: string): string {
-  if (typeof valor !== "string" || !/^[^/]{1,200}$/.test(valor) || /^(\.\.?|__.*__)$/.test(valor)) {
-    throw new ErrorReserva("invalid-argument", `Falta o no es válido: ${campo}.`);
-  }
-  return valor;
-}
+// Para el uso reiterado cuentan las reservas en vigor o completadas, no las canceladas ni las no presentadas.
+const ESTADOS_QUE_CUENTAN = ["confirmada", "recogida", "devuelta"];
 
 function validarHueco(fecha: unknown, franjaId: unknown) {
   if (!fechaValida(fecha)) throw new ErrorReserva("invalid-argument", "La fecha no es válida.");
@@ -78,13 +74,13 @@ export async function crearReserva(
   uid: string,
   entrada: unknown,
   ahora = Date.now()
-): Promise<{ reservaId: string; portatilIds: string[] }> {
+): Promise<{ reservaId: string; portatilIds: string[]; aviso4Semanas: boolean }> {
   const { fecha, franjaId, carroId, tipo, pedidos, observaciones } = validarSolicitud(entrada);
   const reservaRef = db.collection("reservas").doc();
   // Documento testigo: obliga a que las peticiones del mismo carro y hueco vayan de una en una.
   const cerrojoRef = db.collection("cerrojos").doc(`${fecha}_${franjaId}_${carroId}`);
 
-  const portatilIds = await db.runTransaction(async (tx) => {
+  const { portatilIds, aviso4Semanas } = await db.runTransaction(async (tx) => {
     await tx.get(cerrojoRef);
     const usuario = (await tx.get(db.collection("usuarios").doc(uid))).data();
     if (usuario?.activo !== true) {
@@ -107,6 +103,19 @@ export async function crearReserva(
     const seleccion = resolverSeleccion(tipo, pedidos, situacionCarro(carroId, portatiles, ocupado));
     if ("motivo" in seleccion) throw new ErrorReserva("aborted", seleccion.motivo);
 
+    // Uso reiterado (R5.1): mismo docente y franja, 7, 14 y 21 días antes, en cualquier carro.
+    const previas = await tx.get(
+      db
+        .collection("reservas")
+        .where("uidProfesor", "==", uid)
+        .where("franjaId", "==", franjaId)
+        .where("fecha", "in", semanasAnteriores(fecha))
+    );
+    const aviso4Semanas = esCuartaSemanaSeguida(
+      fecha,
+      previas.docs.map((d) => d.data()).filter((r) => ESTADOS_QUE_CUENTAN.includes(r.estado)).map((r) => r.fecha)
+    );
+
     tx.set(cerrojoRef, { actualizado: FieldValue.serverTimestamp() });
     tx.create(reservaRef, {
       uidProfesor: uid,
@@ -118,17 +127,17 @@ export async function crearReserva(
       franjaId,
       estado: "confirmada",
       observaciones,
-      aviso4Semanas: false,
+      aviso4Semanas,
       createdAt: FieldValue.serverTimestamp(),
       canceladaAt: null,
       checkInAt: null,
       devolucionAt: null,
       estadoDevolucion: null
     });
-    return seleccion.portatilIds;
+    return { portatilIds: seleccion.portatilIds, aviso4Semanas };
   });
 
-  return { reservaId: reservaRef.id, portatilIds };
+  return { reservaId: reservaRef.id, portatilIds, aviso4Semanas };
 }
 
 export async function cancelarReserva(

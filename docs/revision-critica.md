@@ -35,14 +35,47 @@ Código generado con Claude Code el 2026-12-08.
 
 **Sobre las pruebas de concurrencia:** se rompió el código a propósito. Sin transacción fallan (aceptan las 5 reservas simultáneas). Sin el documento testigo `cerrojos` siguen pasando: en el emulador basta la transacción, así que ninguna prueba demuestra que el testigo haga falta.
 
+## Pieza 4 · Préstamos al alumnado
+
+Código generado con Claude Code el 2026-12-09.
+
+| # | Defecto | Cómo se detectó | Corrección | Comprobación |
+| --- | --- | --- | --- | --- |
+| 13 | Las reglas y la pantalla de inventario (Pieza 1) dejaban a la coordinadora poner o quitar `prestado` a mano y borrar un equipo prestado: el portátil y su préstamo activo dejaban de cuadrar. | Al diseñar las pruebas de la Pieza 4, comparando el inventario con los estados de la especificación. | `prestado` solo lo cambian las Functions; en la pantalla la opción queda desactivada y un equipo prestado no muestra «Mantenimiento». | `firestore.rules.test.ts`: falla con las reglas antiguas. |
+| 14 | El agente escribió en `prestamos/reglas.ts` los separadores de línea U+2028 y U+2029 como caracteres literales dentro de una expresión regular: el fichero no compilaba. | Primera ejecución de las pruebas unitarias. | Se escriben como ` ` y ` `. | `prestamos.reglas.test.ts` en verde. |
+| 15 | La lista de préstamos usaba clases CSS que no existen. | Repasando el código antes del commit. | Se quitaron. | Lectura de `styles.css`. |
+
+**Sobre las pruebas:** se rompió el código a propósito. Leyendo el portátil fuera de la transacción, la prueba de 4 préstamos simultáneos falla (salen bien varios). Con las reglas antiguas del inventario falla la prueba de `prestado`.
+
+## Pieza 5 · Reglas de uso y correos (nivel mínimo)
+
+Código generado con Claude Code el 2026-12-09.
+
+| # | Defecto | Cómo se detectó | Corrección | Comprobación |
+| --- | --- | --- | --- | --- |
+| 16 | Se repitió el fallo 14: ` ` y ` ` quedaron como caracteres literales en `correos/confirmacion.ts`. | Comprobación de esos caracteres hecha a propósito tras lo ocurrido en la Pieza 4, antes de compilar. | Escritos como escapes. | `uso.reglas.test.ts` en verde. |
+| 17 | Tras el cambio de rama, Git dejó `reservas/servicio.ts` con finales CRLF: una edición por script se aplicó a medias (cambió la firma y no el cuerpo). | El script se detuvo al no encontrar un fragmento. | Se terminó con el editor y se compiló con `tsc`. | `tsc --noEmit` y pruebas en verde. |
+| 18 | Al documentar, `bash` tomó las comillas invertidas del texto como comandos: se perdieron palabras de la especificación e intentó ejecutar `normas.ts` (falló en la línea 1 sin efectos). | Mensajes de error de la terminal y repaso del `git diff`. | Texto corregido con el editor. | `git diff`. |
+
+**Sobre las pruebas:** se rompió el código a propósito. Sin escapar el HTML fallan 2 pruebas unitarias; contando canceladas y no presentadas falla la prueba de la 4.ª semana.
+
+**Lo que no se ha comprobado:** que el correo llegue a un buzón. Sin Mailpit solo se ha probado el envío con un transporte falso, el fallo real contra un puerto cerrado y que la reserva hecha por la Function se mantiene con el SMTP caído.
+
 ## Pendiente (no corregido)
+
+- Pieza 5: no hay tarea que reintente los correos `pendiente_reintento` (queda para R5.7); el correo no lleva los QR ni el evento de calendario que menciona el texto de Soraya.
+- Pieza 5: dos llamadas simultáneas de reintento para la misma reserva podrían enviar el correo dos veces (hoy solo se envía una vez, justo tras reservar).
+
+- Pieza 4: la pantalla de préstamos no se ha probado en el navegador; solo la cubren las pruebas de las Functions y de las reglas.
+- Pieza 4: no hay historial de préstamos devueltos en la pantalla (los datos quedan en Firestore) ni forma de corregir un préstamo mal registrado salvo devolverlo y crear otro.
+- Pieza 4: prestar un equipo con reservas sueltas futuras no avisa en ese momento; la reserva sale con el aviso de incidencia de la Pieza 3.
+- Pieza 4: el aviso 48 h antes del fin del préstamo es de la Pieza 5; de momento la pantalla marca «Vence pronto» y «Vencido».
 
 - No hay forma de cambiar el portátil de una reserva afectada: la coordinadora ve el aviso, pero no puede reasignar ni cancelar reservas ajenas.
 - Las reservas de un docente desactivado siguen ocupando sus equipos.
 - Se puede reservar en fines de semana y festivos (`PLAN.md` no dice nada) y no hay límite de reservas por docente.
 - La disponibilidad no se actualiza sola cuando reserva otra persona; el choque se detecta al confirmar.
 - No hay pantalla para editar las franjas.
-- `aviso4Semanas` se guarda siempre como `false` hasta la Pieza 5, que tampoco tiene aún el correo de confirmación.
 
 - `firestore.rules` no obliga a que `updatedBy` sea el usuario autenticado ni `updatedAt` la hora del servidor (RNF3).
 - El acceso solo se ha probado contra un receptor SMTP sustituto, no contra Mailpit.

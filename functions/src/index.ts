@@ -9,11 +9,14 @@ import {
   solicitarCodigo as solicitar,
   verificarCodigo as verificar
 } from "./acceso/servicio";
+import { ErrorNegocio } from "./comun/errores";
+import { enviarConfirmacion } from "./correos/servicio";
+import { crearEnviadorSmtp } from "./correos/smtp";
+import { crearPrestamo as prestar, devolverPrestamo as devolver } from "./prestamos/servicio";
 import {
   cancelarReserva as cancelar,
   consultarDisponibilidad as consultar,
-  crearReserva as crear,
-  ErrorReserva
+  crearReserva as crear
 } from "./reservas/servicio";
 
 if (getApps().length === 0) {
@@ -73,7 +76,7 @@ async function conSesion<T>(request: CallableRequest, accion: (uid: string) => P
   try {
     return await accion(uid);
   } catch (error) {
-    if (error instanceof ErrorReserva) throw new HttpsError(error.codigo, error.message);
+    if (error instanceof ErrorNegocio) throw new HttpsError(error.codigo, error.message);
     throw error;
   }
 }
@@ -82,13 +85,30 @@ export const consultarDisponibilidad = onCall((request) =>
   conSesion(request, () => consultar(getFirestore(), request.data?.fecha, request.data?.franjaId))
 );
 
+// El correo sale con la reserva ya guardada: si el SMTP falla, queda pendiente de reintento.
 export const crearReserva = onCall((request) =>
-  conSesion(request, (uid) => crear(getFirestore(), uid, request.data))
+  conSesion(request, async (uid) => {
+    const resultado = await crear(getFirestore(), uid, request.data);
+    const correo = await enviarConfirmacion(getFirestore(), resultado.reservaId, (m) => crearEnviadorSmtp()(m));
+    return { ...resultado, correo };
+  })
 );
 
 export const cancelarReserva = onCall((request) =>
   conSesion(request, async (uid) => {
     await cancelar(getFirestore(), uid, request.data?.reservaId);
+    return { ok: true };
+  })
+);
+
+// Solo coordinadora TIC o admin: el servicio lo vuelve a comprobar dentro de la transacción.
+export const crearPrestamo = onCall((request) =>
+  conSesion(request, (uid) => prestar(getFirestore(), uid, request.data))
+);
+
+export const devolverPrestamo = onCall((request) =>
+  conSesion(request, async (uid) => {
+    await devolver(getFirestore(), uid, request.data);
     return { ok: true };
   })
 );

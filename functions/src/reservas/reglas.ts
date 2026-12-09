@@ -1,5 +1,5 @@
 // Reglas de reserva sin Firestore, para poder probar cada borde.
-import { hoyEnMadrid, inicioEnMadrid, sumarUnMes } from "./tiempo";
+import { hoyEnMadrid, inicioEnMadrid, restarDias, sumarUnMes } from "./tiempo";
 import { EquipoEnHueco, Franja, Ocupacion, SituacionCarro, TipoReserva } from "./tipos";
 
 const ANTELACION_CANCELACION_MS = 60 * 60_000;
@@ -93,4 +93,18 @@ export function limpiarObservaciones(valor: unknown): string | null {
   if (valor === undefined || valor === null) return "";
   if (typeof valor !== "string" || valor.length > MAX_OBSERVACIONES) return null;
   return valor.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ").trim();
+}
+
+/** Las 3 semanas inmediatamente anteriores: mismo día de la semana, 7, 14 y 21 días antes. */
+export function semanasAnteriores(fecha: string): string[] {
+  return [7, 14, 21].map((dias) => restarDias(fecha, dias));
+}
+
+/**
+ * La reserva sería la 4.ª semana seguida (o más) si hay reservas que cuentan en las 3
+ * semanas anteriores. `fechasPrevias` son las del mismo docente y franja, ya filtradas.
+ */
+export function esCuartaSemanaSeguida(fecha: string, fechasPrevias: string[]): boolean {
+  const previas = new Set(fechasPrevias);
+  return semanasAnteriores(fecha).every((f) => previas.has(f));
 }
