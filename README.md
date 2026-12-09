@@ -65,7 +65,22 @@ Fuera del emulador son obligatorias las variables de `functions/.env.example`.
 npm test
 ```
 
-Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas contra el emulador, y los recorridos completos de acceso y de confirmación por correo (necesitan Mailpit encendido), de reservas y de préstamos. Apaga antes los emuladores: usan los mismos puertos.
+Ejecuta tres bloques encadenados (si uno falla, los siguientes no se ejecutan):
+
+| Bloque | Script | Qué cubre |
+| --- | --- | --- |
+| Unitarias | `npm run test:unit` | CSV, código de acceso, reglas puras de reserva, préstamo, uso reiterado y correo |
+| Emulador de Firestore | `npm run test:emulators` | Servicios de inventario, acceso, reservas, préstamos y correo; `firestore.rules` por rol |
+| Extremo a extremo | `npm run test:e2e` | Auth + Functions + Firestore: acceso, reservas, préstamos y confirmación por correo |
+
+Las pruebas de acceso y de confirmación por correo necesitan **Mailpit encendido**. Apaga antes los emuladores: usan los mismos puertos.
+
+Para un resumen legible de la salida (qué bloque falló, si es del entorno o del código), usa la skill `probar-emuladores`, o directamente:
+
+```bash
+npm test > npm-test.log 2>&1
+node .agents/skills/probar-emuladores/scripts/resumir.mjs npm-test.log
+```
 
 ## Estado del desarrollo
 
@@ -74,8 +89,18 @@ Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas con
 | 1 · Inventario y administración | Hecha |
 | 2 · Acceso por código y roles | Hecha (falta comprobarla con Mailpit) |
 | 3 · Reservas y disponibilidad | Hecha (incluye la cancelación hasta 1 hora antes) |
-| 4 · Préstamos | Hecha (sin recorrido en navegador) |
-| 5 · Reglas de uso y correos | Nivel mínimo hecho (regla del mes, aviso de la 4.ª semana y correo de confirmación; falta comprobar el correo con Mailpit) |
+| 4 · Préstamos al alumnado | Hecha (sin recorrido en navegador) |
+| 5 · Reglas de uso y correos | Nivel mínimo hecho: regla del mes, aviso de la 4.ª semana y correo de confirmación (falta comprobar el correo con Mailpit). Ampliación pendiente. |
+
+Última ejecución completa (2026-12-09, sin Mailpit): unitarias 67/67, emulador 67/67, extremo a extremo 7 en verde y 3 que dependen de Mailpit (1 fallida y 2 omitidas). El detalle de cada pieza está en [`docs/diario.md`](docs/diario.md).
+
+## Cómo se ha trabajado
+
+- **Método:** especificación primero ([`docs/especificacion.md`](docs/especificacion.md)) y pruebas antes del código, con una rama `pieza-N` y una pull request por pieza.
+- **Agentes, herramientas y permisos:** [`docs/agentes.md`](docs/agentes.md).
+- **Defectos del código generado y cómo se corrigieron:** [`docs/revision-critica.md`](docs/revision-critica.md).
+- **Skills:** `probar-emuladores` (formato Antigravity, en `.agents/skills/`) y `cargar-inventario` (en `.claude/skills/`).
+- **Decisiones técnicas:** [`docs/decisiones.md`](docs/decisiones.md).
 
 ## Contenido
 - [`PLAN.md`](PLAN.md): el **acuerdo con la coordinadora TIC**. Es el encargo vigente.
@@ -83,7 +108,11 @@ Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas con
 - [`docs/encargo/transcripcion.md`](docs/encargo/transcripcion.md): la petición original, sin corregir.
 - [`docs/correo_reserva.md`](docs/correo_reserva.md): el texto del correo que recibe el profesor tras reservar.
 - [`data/inventario_inicial.csv`](data/inventario_inicial.csv): los 55 portátiles del centro en tres carros.
-- [`datos-sinteticos/`](datos-sinteticos): usuarios ficticios para probar.
+- [`datos-sinteticos/`](datos-sinteticos): usuarios y alumnos ficticios para probar (`@ejemplo.invalid`, teléfonos `600 000 0XX`).
+- [`data/franjas.json`](data/franjas.json): el horario de franjas que carga `npm run seed`.
+- [`docs/`](docs): especificación, decisiones, diario, revisión crítica y agentes.
+- [`CLAUDE.md`](CLAUDE.md) y [`GEMINI.md`](GEMINI.md): contexto y reglas para los agentes.
+- [`.agents/skills/`](.agents/skills) y [`.claude/skills/`](.claude/skills): skills del proyecto.
 - [`plantillas/diario.md`](plantillas/diario.md): plantilla del diario de prompts y decisiones.
 
 ## Tecnología
@@ -93,9 +122,14 @@ Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas con
 - Datos que faltan del inventario (números de serie y EDUCA de algunos portátiles).
 - La cuenta `reservasportatiles@iesgalileo.es`, que crea Jefatura de Estudios. Hasta entonces se trabaja con un servidor de correo local.
 - El texto definitivo de las normas de uso: de momento está el de `docs/correo_reserva.md`.
+- Del desarrollo:
+  - Repetir `npm test` con Mailpit encendido (acceso y correo de confirmación).
+  - Recorrer en el navegador las pantallas de préstamos y del aviso de la 4.ª semana.
+  - La ampliación de la Pieza 5: bloqueo en la 5.ª semana, penalización, QR y recordatorio de 24 h.
+  - Lista completa en [`docs/revision-critica.md`](docs/revision-critica.md#pendiente-no-corregido).
 
 ## Datos reales
 Los datos personales reales (profesorado, alumnado, teléfonos, correos) **no existen en este repositorio ni deben entrar nunca**. El alumnado trabaja con datos sintéticos. El inventario de equipos del centro sí es real, pero no contiene datos de personas.
 
 ## Nota para el profesorado
-Este repositorio no incluye `CLAUDE.md`, `AGENTS.md` ni `GEMINI.md` en la raíz **a propósito**: que el alumnado escriba o revise el suyo es parte de la evaluación (Fase 2). Si se añadiera uno, los forks lo heredarían.
+El repositorio de partida no incluía `CLAUDE.md`, `AGENTS.md` ni `GEMINI.md` **a propósito**: escribirlos era parte de la evaluación (Fase 2). Los de esta copia los escribió el alumno: `GEMINI.md` en la Fase 2 y `CLAUDE.md` al pasar a Claude Code (ver `docs/agentes.md`).

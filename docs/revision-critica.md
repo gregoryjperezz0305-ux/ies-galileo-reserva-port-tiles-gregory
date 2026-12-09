@@ -1,5 +1,18 @@
 # Revisión crítica del código generado
 
+Defectos reales del código y de las pruebas generados con IA, sacados del historial de Git y de `docs/diario.md`. Cada uno dice qué era, cómo se detectó y cómo se corrigió.
+
+## Resumen: los cuatro más graves
+
+| # | Defecto | Riesgo real | Detectado por | Corregido en |
+| --- | --- | --- | --- | --- |
+| 2 | Reimportar el CSV pisaba el inventario y **reactivaba usuarios dados de baja**. | Alguien desactivado volvía a poder entrar. | Lectura de código; la prueba de «idempotencia» solo contaba documentos. | `5f47c5d` |
+| 7 | Las reglas dejaban leer el inventario a **cualquier cuenta autenticada** y no cortaban a los desactivados. | Acceso a datos sin estar en la lista del centro. | Pruebas de reglas escritas antes del cambio: 3 fallaron. | `57c0a13` |
+| 13 | Desde el inventario se podía poner o quitar `prestado` a mano. | Un portátil «disponible» con un préstamo activo: reservable mientras lo tiene un alumno. | Al diseñar las pruebas de la Pieza 4. | `a58fedc` |
+| 19 | El resumen de pruebas de la skill daba por limpias las unitarias cuando un fichero **no compilaba**. | Leer «0 fallos» con pruebas que no se habían ejecutado. | Probando la skill con una salida real. | este cierre |
+
+Los defectos 14, 16 y 20 se repitieron: el agente cometió el mismo tipo de error (caracteres invisibles, comillas en `bash`) más de una vez. La prevención que funcionó fue comprobarlo a propósito después de cada edición.
+
 ## Pieza 1 · Inventario y administración
 
 El código lo generó Antigravity (Gemini). La revisión se hizo con Claude Code el 2026-12-08, con las 12 pruebas de entonces en verde.
@@ -61,7 +74,20 @@ Código generado con Claude Code el 2026-12-09.
 
 **Lo que no se ha comprobado:** que el correo llegue a un buzón. Sin Mailpit solo se ha probado el envío con un transporte falso, el fallo real contra un puerto cerrado y que la reserva hecha por la Function se mantiene con el SMTP caído.
 
+## Cierre de la Fase 3 · Skill `probar-emuladores`
+
+Código generado con Claude Code el 2026-12-09, probado con salidas reales de `npm test`.
+
+| # | Defecto | Cómo se detectó | Corrección | Comprobación |
+| --- | --- | --- | --- | --- |
+| 19 | El script solo reconocía los fallos `FAIL fichero > prueba`. Si un fichero no compila, Vitest escribe `FAIL fichero [ fichero ]`, no suma ninguna prueba fallida y solo lo indica en `Test Files`: el resumen ponía «0 fallos» en las unitarias. | Probando el script con la salida real de una mutación que no compilaba. | Se leen `Test Files` y ese formato de `FAIL`, y «Transform failed» se clasifica como `[compilación]`. | `ejemplos/escape-roto.log`. |
+| 20 | Al generar un ejemplo, `bash` sustituyó el `$1` de una expresión regular (dentro de `node -e "…"`) por una cadena vacía. La mutación rompió la sintaxis en vez de quitar el escape, y el ejemplo de «aserción» salió como de «compilación». | El resumen clasificó el fallo como `[compilación]` cuando se esperaba `[prueba]`; el log mostraba la línea mutilada. | La mutación va en un script aparte, sin pasar por las comillas de `bash`. | `ejemplos/asercion.log` con 2 fallos `[prueba]`. |
+| 21 | En una ejecución, Vitest ejecutó 5 de los 6 ficheros unitarios sin ningún error (61 pruebas en vez de 67). No se reprodujo en 7 ejecuciones más. | Al sumar las cifras del resumen a mano: no cuadraban con las 67 conocidas. | No se ha encontrado la causa. El script compara los ficheros que pide el comando con los que Vitest dice haber ejecutado y avisa si no coinciden. | `ejemplos/asercion.log` conserva esa ejecución. |
+
 ## Pendiente (no corregido)
+
+- Skill: el caso «puerto ocupado» se reconoce por el texto del error, pero no se ha probado con una salida real.
+- La causa del fichero que Vitest se saltó (21) sigue sin conocerse.
 
 - Pieza 5: no hay tarea que reintente los correos `pendiente_reintento` (queda para R5.7); el correo no lleva los QR ni el evento de calendario que menciona el texto de Soraya.
 - Pieza 5: dos llamadas simultáneas de reintento para la misma reserva podrían enviar el correo dos veces (hoy solo se envía una vez, justo tras reservar).

@@ -215,3 +215,25 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de mi revisión y de repetir `npm test` con Mailpit.
 - **Decisión y por qué:** El texto de Soraya se guarda junto a las Functions (se despliegan solas) y una prueba lo compara con el documento. Si el SMTP falla, la reserva se mantiene y el error se anota solo por su código, para no guardar direcciones en el registro. Los QR quedan fuera hasta la ampliación.
 - **Commit(s) relacionados:** de `967467f` al commit de esta entrada.
+
+### 2026-12-09 · Fase 3 · Cierre: revisión crítica, skill, agentes y README
+
+- **Objetivo:** Cerrar la Fase 3 (P9): revisión crítica con defectos reales, una skill en formato Antigravity probada y justificada, `docs/agentes.md` y el `README.md` al día.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `guia/03-desarrollo-con-agentes.md`, el historial de Git, `docs/diario.md`, `docs/revision-critica.md` y `docs/agentes.md` de las piezas anteriores.
+- **Prompt:**
+  > P9 · Cierre de la Fase 3. Crea docs/revision-critica.md con al menos tres defectos reales que hayas cometido en este proyecto (revisa el historial de git y el diario): qué eran, cómo se detectaron y cómo se corrigieron. Crea una skill útil para el proyecto en el formato que use Antigravity (por ejemplo, "ejecutar pruebas contra los emuladores y resumir los fallos"), pruébala y justifícala. Crea docs/agentes.md con el flujo de trabajo, las herramientas y los permisos. Pon el README al día. Commit y push.
+- **Qué devolvió:**
+  - `docs/revision-critica.md`: ya tenía 18 defectos reales; se añadió un resumen de los más graves con su commit y los defectos 19–21.
+  - La skill `probar-emuladores`, en `.agents/skills/`. El agente comprobó en la documentación de Antigravity que la carpeta del proyecto es `.agents/skills/`.
+  - `docs/agentes.md` reescrito y el `README.md` al día.
+- **Qué hubo que corregir:**
+  - La primera versión del resumen daba por limpias las unitarias cuando un fichero no compilaba.
+  - Una mutación de prueba salió mal porque `bash` sustituyó un `$1`.
+  - En una ejecución, Vitest se saltó un fichero sin ningún aviso.
+
+  Los tres salieron al probar la skill con salidas reales (`docs/revision-critica.md`, 19–21).
+- **Qué revisaste y qué encontraste:** Se probó la skill siguiendo su `SKILL.md` sobre el código final: puertos libres, Mailpit sin responder y `npm test` con resultado 67 / 67 / 7 en verde, 1 fallo y 2 omitidas, todos `[entorno]` por Mailpit. El agente comprobó que esas cifras coinciden con el log en bruto. No se probó el caso «puerto ocupado».
+- **Qué hiciste:** Pendiente de mi revisión. Las pull requests de `pieza-4`, `pieza-5` y `fase3-cierre` se unen desde GitHub.
+- **Decisión y por qué:** La skill vive en formato Antigravity, con un puntero sin contenido para Claude Code, para no mantener dos versiones. El resumen lo da un script y no el agente, porque es determinista y se puede probar con logs guardados.
+- **Commit(s) relacionados:** `b5132cc` y el commit de esta entrada.
