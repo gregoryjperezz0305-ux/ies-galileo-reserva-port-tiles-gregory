@@ -10,7 +10,7 @@ import {
   setDoc
 } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
-import { auth, db, functions } from "./firebase.js";
+import { auth, db, functions, persistenciaLista } from "./firebase.js";
 import { idDesdeEmail, nombreDuplicado, normalizarSlug, ordenParaCarro } from "./inventario.js";
 import {
   actualizarCarros,
@@ -305,6 +305,7 @@ el("form-verificar").addEventListener("submit", async (e) => {
       email: el("login-email").value,
       codigo: el("login-codigo").value.trim()
     });
+    await persistenciaLista;
     await signInWithCustomToken(auth, data.token);
   } catch (err) {
     mostrarEstado("login-status", err.message, true);
