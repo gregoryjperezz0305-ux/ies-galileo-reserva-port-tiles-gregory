@@ -19,6 +19,7 @@ import {
   detenerReservas,
   iniciarReservas
 } from "./pantallaReservas.js";
+import { actualizarInventarioPrestamos, detenerPrestamos, iniciarPrestamos } from "./pantallaPrestamos.js";
 
 const el = (id) => document.getElementById(id);
 
@@ -53,6 +54,7 @@ function limpiarFormCarro() {
 function limpiarFormPortatil() {
   el("form-portatil").reset();
   el("portatil-id").value = "";
+  el("portatil-estado").disabled = false;
 }
 
 function esGestor() {
@@ -201,6 +203,8 @@ function renderPortatiles() {
         el("portatil-serie").value = p.numeroSerie || "";
         el("portatil-educa").value = p.numeroEduca || "";
         el("portatil-estado").value = p.estado;
+        // Un equipo prestado solo cambia de estado al registrar su devolución.
+        el("portatil-estado").disabled = p.estado === "prestado";
         el("portatil-notas").value = p.notas || "";
         el("portatil-activo").checked = p.activo !== false;
       });
@@ -219,7 +223,7 @@ function renderPortatiles() {
       });
 
       wrap.appendChild(btnEditar);
-      wrap.appendChild(btnMant);
+      if (p.estado !== "prestado") wrap.appendChild(btnMant);
       tdAcc.appendChild(wrap);
       tr.appendChild(tdAcc);
     }
@@ -254,6 +258,7 @@ function iniciarSuscripciones() {
     carrosLista = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     renderCarros();
     actualizarCarros();
+    if (esGestor()) actualizarInventarioPrestamos(carrosLista, portatilesLista);
   });
 
   unsubPortatiles = onSnapshot(query(collection(db, "portatiles"), orderBy("nombre", "asc")), (snap) => {
@@ -261,6 +266,7 @@ function iniciarSuscripciones() {
     renderCarros();
     renderPortatiles();
     actualizarPortatiles(portatilesLista);
+    if (esGestor()) actualizarInventarioPrestamos(carrosLista, portatilesLista);
   });
 
   if (esGestor()) {
@@ -326,6 +332,7 @@ function mostrarSinSesion() {
   usuarioActual = null;
   detenerSuscripciones();
   detenerReservas();
+  detenerPrestamos();
   vaciarDatos();
   el("user-badge").textContent = "Sin sesión";
   el("btn-logout").classList.add("hidden");
@@ -460,6 +467,7 @@ onAuthStateChanged(auth, async (user) => {
   el("tic-panel").classList.toggle("hidden", !esGestor());
   el("usuarios-panel").classList.toggle("hidden", !esGestor());
   el("listado-panel").classList.toggle("hidden", !esGestor());
+  el("prestamos-panel").classList.toggle("hidden", !esGestor());
 
   const selectRol = el("usuario-rol");
   Array.from(selectRol.options).forEach((opt) => {
@@ -470,6 +478,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 
   iniciarReservas({ uid: user.uid, gestor: esGestor() });
+  if (esGestor()) iniciarPrestamos();
   iniciarSuscripciones();
 
   // Si la ficha se desactiva o cambia de rol, las reglas deniegan: se cierra la sesión.
