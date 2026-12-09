@@ -173,3 +173,19 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de mi revisión.
 - **Decisión y por qué:** Las reservas solo se escriben desde el servidor, porque `firestore.rules` no puede comprobar solapes. La disponibilidad la devuelve una Function para no abrir a todos las reservas ajenas, que llevan nombre y observaciones.
 - **Commit(s) relacionados:** de `6709b26` al commit de esta entrada.
+
+### 2026-12-09 · Fase 3 · Pieza 4: préstamos al alumnado
+
+- **Objetivo:** Que solo la coordinadora TIC registre préstamos con fechas y, al devolver, el estado del equipo (óptimas, pequeños desperfectos o no apto, que pasa a mantenimiento).
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `docs/especificacion.md` (R4.1–R4.3 y modelo `prestamos`), `PLAN.md` §7, `datos-sinteticos/alumnos.csv` y el repositorio tras la Pieza 3.
+- **Prompt:**
+  > Seguimos: si vamos a empezar la pieza 2, sigue con: Construye la Pieza 3: reservas y disponibilidad (…) Si no, sigue con la 4: préstamos al alumnado (solo coordinadora_tic; fechas, estado al devolver: óptimas, pequeños desperfectos o no apto, y "no apto" pasa a mantenimiento)
+
+  Con el mismo método de las piezas anteriores: rama `pieza-N`, pruebas primero, commits pequeños, ejecutar todo, push y diario.
+- **Qué devolvió:** Como la Pieza 3 ya estaba hecha y subida, el agente siguió con la 4. Rama `pieza-4` (sale de `pieza-3`, que aún no está en `main`) con las pruebas primero; después las reglas puras, las Functions `crearPrestamo` y `devolverPrestamo`, las reglas de Firestore y la pantalla «Préstamos al alumnado».
+- **Qué hubo que corregir:** El inventario de la Pieza 1 permitía cambiar `prestado` a mano y descuadrar préstamo y equipo; un fichero no compilaba por dos caracteres invisibles; la lista usaba clases CSS inexistentes (`docs/revision-critica.md`, 13–15).
+- **Qué revisaste y qué encontraste:** El agente ejecutó `npm test`: 54 unitarias, 59 contra el emulador y 6 de extremo a extremo en verde; `acceso.e2e` falló (2 omitidas) porque **Mailpit no está encendido**: Docker sigue sin arrancar. Rompió a propósito la transacción y las reglas y comprobó que las pruebas lo detectan. **La pantalla no se probó en el navegador.**
+- **Qué hiciste:** Pendiente de mi revisión y de probar la pantalla.
+- **Decisión y por qué:** Préstamos y devoluciones solo desde Functions con transacción, porque cambian dos documentos a la vez y las reglas no pueden garantizarlo. El teléfono se borra solo si vuelve en óptimas condiciones (como dice la especificación); en los otros casos puede hacer falta contactar con la familia. El equipo queda prestado al registrar, así que no se valida el inicio pero sí que el fin no esté pasado.
+- **Commit(s) relacionados:** de `9e6fcfd` al commit de esta entrada.
