@@ -145,3 +145,17 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de mi revisión antes de unir la rama.
 - **Decisión y por qué:** El CSV pasa a ser solo carga inicial (crea, nunca actualiza), para que no deshaga cambios hechos en la aplicación. Se descarta fusionar campo a campo: no hay forma de saber qué dato es más reciente.
 - **Commit(s) relacionados:** los dos commits posteriores a `d209b39`.
+
+### 2026-12-08 · Fase 3 · Pieza 2: acceso por código de un solo uso
+
+- **Objetivo:** Sustituir el acceso provisional por un código de un solo uso con roles.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `docs/especificacion.md`, `datos-sinteticos/usuarios.csv` y el repositorio tras la Pieza 1.
+- **Prompt:**
+  > Si, ahora: Construye la Pieza 2: login por código de un solo uso (una Function genera el código, lo guarda en hash con caducidad de 10 minutos y 5 intentos como máximo, lo envía por Mailpit y emite un custom token con el rol; solo para los correos de la lista autorizada y con la misma respuesta si el correo no está; roles profesor, coordinadora_tic y admin; cargar datos-sinteticos/usuarios.csv) siguiendo docs/especificacion.md, en una rama "pieza-N". Escribe primero las pruebas (Vitest y @firebase/rules-unit-testing contra los emuladores) y después el código. Haz commits pequeños. Al terminar, ejecuta todas las pruebas, enséñame el resultado, haz push de la rama y dime cómo abrir la pull request. Añade al diario los prompts clave y lo que hubo que corregir.
+- **Qué devolvió:** Rama `pieza-2` con las pruebas primero y después el servicio, las Functions `solicitarCodigo` y `verificarCodigo`, las reglas y la pantalla de acceso.
+- **Qué hubo que corregir:** Las reglas heredadas de la Pieza 1 dejaban leer a cualquier cuenta autenticada y no cortaban a los desactivados; `nodemailer` 7 tenía avisos graves; una prueba de colisión de identificadores no comprobaba nada. Detalle en `docs/revision-critica.md` (7–10).
+- **Qué revisaste y qué encontraste:** El agente ejecutó las 50 pruebas y un recorrido en Edge (mismo mensaje, código erróneo, entrada por rol, desactivación en caliente). **Mailpit no se probó:** Docker Desktop no arranca porque falta WSL, y el control de permisos del agente denegó el comando que descargaba el ejecutable. El recorrido se hizo contra un receptor SMTP mínimo escrito en una carpeta temporal.
+- **Qué hiciste:** Pendiente de mi revisión y de repetir `npm test` con Mailpit.
+- **Decisión y por qué:** Límite de reenvíos, mensaje de rechazo único y respuesta mínima de 1,5 s, para no permitir fuerza bruta ni revelar la lista (anotado en la especificación). El hash es un HMAC con secreto: un SHA-256 simple de 6 dígitos se rompe probando el millón de combinaciones.
+- **Commit(s) relacionados:** de `21f80c3` al commit de esta entrada.

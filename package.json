@@ -8,6 +8,7 @@
     "build:frontend": "npm --prefix frontend run build",
     "build": "npm run build:functions && npm run build:frontend",
     "start": "npm run build && firebase emulators:start --project demo-reserva-portatiles",
+    "mail": "docker compose up -d",
     "seed": "npm --prefix functions run seed:inventario --",
     "test:unit": "npm --prefix functions run test:unit",
     "test:emulators": "npm --prefix functions run test:emulators",
