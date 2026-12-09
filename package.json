@@ -1,0 +1,16 @@
+{
+  "name": "iesgalileo-reserva-portatiles",
+  "private": true,
+  "description": "Reserva de carros/portátiles y registro de préstamos - IES Galileo",
+  "scripts": {
+    "setup": "npm --prefix functions install && npm --prefix frontend install",
+    "build:functions": "npm --prefix functions run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:functions && npm run build:frontend",
+    "start": "npm run build && firebase emulators:start --project demo-reserva-portatiles",
+    "seed": "npm --prefix functions run seed:inventario --",
+    "test:unit": "npm --prefix functions run test:unit",
+    "test:emulators": "npm --prefix functions run test:emulators",
+    "test": "npm --prefix functions test"
+  }
+}

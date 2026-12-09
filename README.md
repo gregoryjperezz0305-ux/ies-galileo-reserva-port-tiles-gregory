@@ -26,20 +26,48 @@ La IA **no forma parte del producto**: ayuda a construirlo. Lo que se evalúa es
 
 Requisitos previos en local: **Node.js 20+**, **Java 21+** (requisito de `firebase-tools` para los emuladores de Firestore/Auth) y **Firebase CLI** (`npm install -g firebase-tools`).
 
-La primera vez, instala las dependencias de Cloud Functions:
+La primera vez, instala las dependencias de `functions/` y `frontend/`:
 
 ```bash
-npm --prefix functions install
+npm run setup
 ```
 
-Comando único para arrancar todos los emuladores (`auth`, `functions`, `firestore`, `hosting` y `ui`) sin proyecto real ni despliegue:
+Comando único para compilar y arrancar todos los emuladores (`auth`, `functions`, `firestore`, `hosting` y `ui`) sin proyecto real ni despliegue:
 
 ```bash
-firebase emulators:start --project demo-reserva-portatiles
+npm start
 ```
 
-- Web de prueba (Hosting): `http://127.0.0.1:5000`
+Con los emuladores encendidos, en **otra terminal**, carga el inventario y los usuarios sintéticos:
+
+```bash
+npm run seed
+```
+
+La carga solo crea lo que no existe. Los datos se pierden al apagar los emuladores.
+
+- Aplicación: `http://127.0.0.1:5000` (entra con `coordinadora@ejemplo.invalid`)
 - Interfaz de emuladores (Emulator UI): `http://127.0.0.1:4000`
+
+El acceso actual solo pide el correo y funciona **únicamente en el emulador**; la Pieza 2 lo sustituye por el código de un solo uso.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+Ejecuta las pruebas unitarias y las de repositorio y reglas contra el emulador de Firestore. Apaga antes los emuladores: usan el mismo puerto.
+
+## Estado del desarrollo
+
+| Pieza | Estado |
+| --- | --- |
+| 1 · Inventario y administración | Hecha |
+| 2 · Acceso por código y roles | Pendiente |
+| 3 · Reservas y disponibilidad | Pendiente |
+| 4 · Préstamos | Pendiente |
+| 5 · Reglas de uso y correos | Pendiente |
 
 ## Contenido
 - [`PLAN.md`](PLAN.md): el **acuerdo con la coordinadora TIC**. Es el encargo vigente.

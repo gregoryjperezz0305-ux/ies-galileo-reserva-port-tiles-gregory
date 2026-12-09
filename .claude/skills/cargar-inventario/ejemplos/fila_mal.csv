@@ -1,0 +1,4 @@
+carro,nombre,numero_serie,numero_educa,notas
+Y,EJEMPLO Y1,SN-Y001,ED-Y001,
+FILA_SIN_COMAS
+Y,EJEMPLO Y1,SN-Y999,ED-Y999,repetida

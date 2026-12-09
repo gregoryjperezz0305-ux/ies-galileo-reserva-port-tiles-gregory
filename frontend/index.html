@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IES Galileo · Reserva de portátiles e Inventario</title>
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>IES Galileo · Carros y Portátiles</h1>
+      <p class="subtitle">Pieza 1 · Inventario vivo y administración (entorno local de emuladores)</p>
+    </div>
+    <div id="session-bar" class="session-bar">
+      <span id="user-badge" class="badge">Sin sesión</span>
+      <button id="btn-logout" type="button" class="btn secondary hidden">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="login-panel" class="card">
+      <h2>Acceso de pruebas en emulador</h2>
+      <p class="hint">
+        Temporal para probar roles de Pieza 1 antes de implementar el código de un solo uso (Pieza 2).
+        Requiere haber cargado la semilla inicial (<code>usuarios.csv</code> e <code>inventario_inicial.csv</code>).
+      </p>
+      <form id="form-login-emu" class="inline-form">
+        <label for="login-email">Correo sintético autorizado</label>
+        <input id="login-email" type="email" list="usuarios-sugeridos" value="coordinadora@ejemplo.invalid" required>
+        <datalist id="usuarios-sugeridos">
+          <option value="coordinadora@ejemplo.invalid"></option>
+          <option value="admin@ejemplo.invalid"></option>
+          <option value="profesor01@ejemplo.invalid"></option>
+        </datalist>
+        <button type="submit" class="btn">Entrar (emulador)</button>
+      </form>
+      <p id="login-status" class="status" role="status"></p>
+    </section>
+
+    <div id="app-content" class="hidden">
+      <section class="card">
+        <div class="section-head">
+          <h2>Disponibilidad actual del inventario</h2>
+          <span id="alerta-incompletos" class="badge warn"></span>
+        </div>
+        <div id="resumen-carros" class="grid"></div>
+      </section>
+
+      <section id="tic-panel" class="hidden">
+        <div class="card">
+          <h2>Gestión de Carros</h2>
+          <form id="form-carro" class="grid-form">
+            <label>
+              ID del carro (ej. D)
+              <input id="carro-id" type="text" required maxlength="20" placeholder="D">
+            </label>
+            <label>
+              Nombre visible
+              <input id="carro-nombre" type="text" required maxlength="100" placeholder="Carro D">
+            </label>
+            <label>
+              Modo
+              <select id="carro-modo">
+                <option value="reserva">reserva</option>
+                <option value="prestamo">prestamo</option>
+                <option value="ambos">ambos</option>
+              </select>
+            </label>
+            <label class="checkbox-label">
+              <input id="carro-activo" type="checkbox" checked> Activo
+            </label>
+            <div class="actions">
+              <button type="submit" class="btn">Guardar carro</button>
+              <button id="btn-limpiar-carro" type="button" class="btn secondary">Nuevo</button>
+            </div>
+          </form>
+          <p id="carro-status" class="status" role="status"></p>
+        </div>
+
+        <div class="card">
+          <h2>Gestión de Portátiles</h2>
+          <form id="form-portatil" class="grid-form">
+            <label>
+              Carro
+              <select id="portatil-carro"></select>
+            </label>
+            <label>
+              Nombre equipo
+              <input id="portatil-nombre" type="text" required maxlength="100" placeholder="BIBLIO 18">
+            </label>
+            <label>
+              Nº de serie
+              <input id="portatil-serie" type="text" maxlength="80" placeholder="Opcional si falta">
+            </label>
+            <label>
+              Nº EDUCA
+              <input id="portatil-educa" type="text" maxlength="80" placeholder="Opcional si falta">
+            </label>
+            <label>
+              Estado
+              <select id="portatil-estado">
+                <option value="disponible">disponible</option>
+                <option value="prestado">prestado</option>
+                <option value="mantenimiento">mantenimiento</option>
+              </select>
+            </label>
+            <label>
+              Notas (máx. 300)
+              <input id="portatil-notas" type="text" maxlength="300" placeholder="Observaciones técnicas">
+            </label>
+            <label class="checkbox-label">
+              <input id="portatil-activo" type="checkbox" checked> Activo (desmarcar para dar de baja)
+            </label>
+            <input id="portatil-id" type="hidden">
+            <div class="actions">
+              <button type="submit" class="btn">Guardar portátil</button>
+              <button id="btn-limpiar-portatil" type="button" class="btn secondary">Nuevo</button>
+            </div>
+          </form>
+          <p id="portatil-status" class="status" role="status"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-head">
+          <h2>Listado de Portátiles</h2>
+          <label class="inline-filter">
+            Filtrar por carro:
+            <select id="filtro-carro">
+              <option value="TODOS">Todos</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Carro</th>
+                <th>Nombre</th>
+                <th>Nº Serie</th>
+                <th>Nº EDUCA</th>
+                <th>Estado</th>
+                <th>Notas</th>
+                <th id="col-acciones">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-portatiles"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="usuarios-panel" class="card hidden">
+        <h2>Usuarios autorizados</h2>
+        <form id="form-usuario" class="grid-form">
+          <label>
+            Correo (@ejemplo.invalid)
+            <input id="usuario-email" type="email" required placeholder="profesor13@ejemplo.invalid">
+          </label>
+          <label>
+            Nombre
+            <input id="usuario-nombre" type="text" required maxlength="100" placeholder="Nombre ficticio">
+          </label>
+          <label>
+            Rol
+            <select id="usuario-rol">
+              <option value="profesor">profesor</option>
+              <option value="coordinadora_tic">coordinadora_tic</option>
+              <option value="admin">admin</option>
+            </select>
+          </label>
+          <label class="checkbox-label">
+            <input id="usuario-activo" type="checkbox" checked> Activo
+          </label>
+          <button type="submit" class="btn">Guardar usuario</button>
+        </form>
+        <p id="usuario-status" class="status" role="status"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Correo</th>
+                <th>Nombre</th>
+                <th>Rol</th>
+                <th>Activo</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-usuarios"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

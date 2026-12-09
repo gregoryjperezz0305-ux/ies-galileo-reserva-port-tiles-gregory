@@ -1,0 +1,154 @@
+import fs from "node:fs";
+import path from "node:path";
+import {
+  assertFails,
+  assertSucceeds,
+  initializeTestEnvironment,
+  RulesTestEnvironment
+} from "@firebase/rules-unit-testing";
+import { doc, getDoc, getDocs, collection, setDoc, updateDoc } from "firebase/firestore";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
+
+const PROJECT_ID = "demo-reserva-portatiles";
+const RUTA_RULES = path.resolve(__dirname, "../../firestore.rules");
+
+describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
+  let testEnv: RulesTestEnvironment;
+
+  beforeAll(async () => {
+    const [host, portStr] = (process.env.FIRESTORE_EMULATOR_HOST || "127.0.0.1:8080").split(":");
+    testEnv = await initializeTestEnvironment({
+      projectId: PROJECT_ID,
+      firestore: {
+        host,
+        port: Number(portStr),
+        rules: fs.readFileSync(RUTA_RULES, "utf8")
+      }
+    });
+  });
+
+  beforeEach(async () => {
+    await testEnv.clearFirestore();
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, "carros", "A"), {
+        nombre: "Biblioteca",
+        modo: "ambos",
+        activo: true,
+        orden: 1
+      });
+      await setDoc(doc(db, "portatiles", "A_BIBLIO_1"), {
+        carroId: "A",
+        nombre: "BIBLIO 1",
+        numeroSerie: "SN1",
+        numeroEduca: "ED1",
+        estado: "disponible",
+        notas: "",
+        activo: true
+      });
+      await setDoc(doc(db, "usuarios", "prof-01"), {
+        email: "profesor01@ejemplo.invalid",
+        nombre: "Ana Lorente",
+        rol: "profesor",
+        activo: true
+      });
+      await setDoc(doc(db, "usuarios", "prof-02"), {
+        email: "profesor02@ejemplo.invalid",
+        nombre: "Bruno Castaño",
+        rol: "profesor",
+        activo: true
+      });
+      await setDoc(doc(db, "usuarios", "admin-01"), {
+        email: "admin@ejemplo.invalid",
+        nombre: "Admin",
+        rol: "admin",
+        activo: true
+      });
+    });
+  });
+
+  afterAll(async () => {
+    await testEnv.cleanup();
+  });
+
+  it("deniega lectura y escritura a usuarios no autenticados", async () => {
+    const anonDb = testEnv.unauthenticatedContext().firestore();
+    await assertFails(getDoc(doc(anonDb, "carros", "A")));
+    await assertFails(getDoc(doc(anonDb, "portatiles", "A_BIBLIO_1")));
+    await assertFails(getDoc(doc(anonDb, "usuarios", "prof-01")));
+  });
+
+  it("permite al profesor leer carros, portátiles y su propio perfil, pero le deniega escribir o ver otros usuarios", async () => {
+    const profDb = testEnv.authenticatedContext("prof-01", { rol: "profesor" }).firestore();
+
+    await assertSucceeds(getDoc(doc(profDb, "carros", "A")));
+    await assertSucceeds(getDoc(doc(profDb, "portatiles", "A_BIBLIO_1")));
+    await assertSucceeds(getDoc(doc(profDb, "usuarios", "prof-01")));
+
+    await assertFails(getDoc(doc(profDb, "usuarios", "prof-02")));
+    await assertFails(getDocs(collection(profDb, "usuarios")));
+    await assertFails(
+      setDoc(doc(profDb, "carros", "D"), { nombre: "D", modo: "reserva", activo: true, orden: 4 })
+    );
+    await assertFails(updateDoc(doc(profDb, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento" }));
+    await assertFails(updateDoc(doc(profDb, "usuarios", "prof-01"), { rol: "admin" }));
+  });
+
+  it("permite a coordinadora_tic gestionar carros, portátiles y profesores, pero le deniega crear/modificar admins o datos inválidos", async () => {
+    const coordDb = testEnv
+      .authenticatedContext("coord-01", { rol: "coordinadora_tic" })
+      .firestore();
+
+    await assertSucceeds(
+      setDoc(doc(coordDb, "carros", "D"), {
+        nombre: "Carro D",
+        modo: "prestamo",
+        activo: true,
+        orden: 4
+      })
+    );
+    await assertSucceeds(
+      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento" })
+    );
+
+    // Estado inválido ("reservado" no es estado válido de portátil) o notas > 300
+    await assertFails(
+      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { estado: "reservado" })
+    );
+    await assertFails(
+      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { notas: "x".repeat(301) })
+    );
+
+    // Puede crear profesor, no puede crear ni editar admin
+    await assertSucceeds(
+      setDoc(doc(coordDb, "usuarios", "prof-03"), {
+        email: "profesor03@ejemplo.invalid",
+        nombre: "Carla",
+        rol: "profesor",
+        activo: true
+      })
+    );
+    await assertSucceeds(updateDoc(doc(coordDb, "usuarios", "prof-01"), { activo: false }));
+    await assertFails(
+      setDoc(doc(coordDb, "usuarios", "nuevo-admin"), {
+        email: "mal@ejemplo.invalid",
+        nombre: "Escalada",
+        rol: "admin",
+        activo: true
+      })
+    );
+    await assertFails(updateDoc(doc(coordDb, "usuarios", "admin-01"), { activo: false }));
+  });
+
+  it("permite al admin gestionar cualquier rol de usuario", async () => {
+    const adminDb = testEnv.authenticatedContext("admin-01", { rol: "admin" }).firestore();
+    await assertSucceeds(
+      setDoc(doc(adminDb, "usuarios", "coord-02"), {
+        email: "coord2@ejemplo.invalid",
+        nombre: "Coordinadora 2",
+        rol: "coordinadora_tic",
+        activo: true
+      })
+    );
+  });
+});
