@@ -195,6 +195,9 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
     await assertFails(getDoc(doc(adminDb, "otp_codigos", "h1")));
     await assertFails(setDoc(doc(adminDb, "otp_codigos", "h2"), { codigoHash: "z" }));
     await assertFails(getDocs(collection(adminDb, "correos_log")));
+    for (const db of [adminDb, como("coord-01", "coordinadora_tic"), como("prof-01", "profesor")]) {
+      await assertFails(setDoc(doc(db, "correos_log", "r1_confirmacion"), { estado: "enviado" }));
+    }
   });
 
   it("corta el acceso de quien se desactiva, cambia de rol o no está en la lista", async () => {
