@@ -153,7 +153,7 @@ Nadie puede entrar sin una ficha en `usuarios`. La primera se crea a mano en la 
 
 - **Colección:** `usuarios`.
 - **Id del documento:** el correo en minúsculas, con cada carácter que no sea letra o número cambiado por `_`.
-  Por ejemplo, `direccion@iesgalileo.es` → `direccion_iesgalileo_es`. Es la regla de
+  Por ejemplo, `direccion@ejemplo.invalid` → `direccion_ejemplo_invalid`. Es la regla de
   `idUsuarioDesdeEmail`; si el id no coincide, el login no encuentra la ficha.
 - **Campos:** `email` (en minúsculas), `nombre`, `rol` = `admin` y `activo` = `true`.
 
