@@ -1,0 +1,52 @@
+
+> test
+> npm --prefix functions test
+
+
+> test
+> npm run test:unit && npm run test:emulators && npm run test:e2e
+
+
+> test:unit
+> vitest run tests/inventario.csv.test.ts tests/inventario.regresiones.test.ts tests/acceso.codigo.test.ts tests/reservas.reglas.test.ts tests/prestamos.reglas.test.ts tests/uso.reglas.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/functions
+
+ ❯ tests/uso.reglas.test.ts (0 test)
+ ✓ tests/inventario.csv.test.ts (5 tests) 10ms
+ ✓ tests/acceso.codigo.test.ts (8 tests) 14ms
+ ✓ tests/inventario.regresiones.test.ts (6 tests) 4ms
+ ✓ tests/prestamos.reglas.test.ts (13 tests) 8ms
+ ✓ tests/reservas.reglas.test.ts (22 tests) 13ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/uso.reglas.test.ts [ tests/uso.reglas.test.ts ]
+Error: Transform failed with 1 error:
+<repo>/functions/src/correos/confirmacion.ts:24:15: ERROR: Unexpected ","
+  Plugin: vite:esbuild
+  File: <repo>/functions/src/correos/confirmacion.ts:24:15
+  
+  Unexpected ","
+  22 |  
+  23 |  export function escaparHtml(texto: string): string {
+  24 |    return texto;, "&amp;")
+     |                 ^
+  25 |      .replace(/</g, "&lt;")
+  26 |      .replace(/>/g, "&gt;")
+  
+ ❯ failureErrorWithLog node_modules/esbuild/lib/main.js:1472:15
+ ❯ node_modules/esbuild/lib/main.js:755:50
+ ❯ responseCallbacks.<computed> node_modules/esbuild/lib/main.js:622:9
+ ❯ handleIncomingPacket node_modules/esbuild/lib/main.js:677:12
+ ❯ Socket.readFromStdout node_modules/esbuild/lib/main.js:600:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  54 passed (54)
+   Start at  23:15:47
+   Duration  680ms (transform 346ms, setup 0ms, collect 609ms, tests 49ms, environment 1ms, prepare 1.21s)
+

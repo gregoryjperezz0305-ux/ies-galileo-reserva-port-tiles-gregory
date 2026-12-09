@@ -1,0 +1,111 @@
+
+> test
+> npm --prefix functions test
+
+
+> test
+> npm run test:unit && npm run test:emulators && npm run test:e2e
+
+
+> test:unit
+> vitest run tests/inventario.csv.test.ts tests/inventario.regresiones.test.ts tests/acceso.codigo.test.ts tests/reservas.reglas.test.ts tests/prestamos.reglas.test.ts tests/uso.reglas.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/functions
+
+ ✓ tests/acceso.codigo.test.ts (8 tests) 17ms
+ ✓ tests/inventario.csv.test.ts (5 tests) 12ms
+ ✓ tests/prestamos.reglas.test.ts (13 tests) 12ms
+ ✓ tests/reservas.reglas.test.ts (22 tests) 15ms
+ ❯ tests/uso.reglas.test.ts (13 tests | 2 failed) 29ms
+   × Pieza 5 · Correo de confirmación > escapa los cinco caracteres especiales de HTML 11ms
+     → expected '<a href="x" title=\'y\'>&</a>' to be '&lt;a href=&quot;x&quot; title=&#39;y…' // Object.is equality
+   × Pieza 5 · Correo de confirmación > el HTML no lleva ninguna etiqueta salida de datos de usuario o del inventario 8ms
+     → expected '<p>Hola, <img src=x onerror="alert(1)…' not to contain '<script'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/uso.reglas.test.ts > Pieza 5 · Correo de confirmación > escapa los cinco caracteres especiales de HTML
+AssertionError: expected '<a href="x" title=\'y\'>&</a>' to be '&lt;a href=&quot;x&quot; title=&#39;y…' // Object.is equality
+
+Expected: "&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;&lt;/a&gt;"
+Received: "<a href="x" title='y'>&</a>"
+
+ ❯ tests/uso.reglas.test.ts:81:56
+     79| 
+     80|   it("escapa los cinco caracteres especiales de HTML", () => {
+     81|     expect(escaparHtml(`<a href="x" title='y'>&</a>`)).toBe("&lt;a hre…
+       |                                                        ^
+     82|   });
+     83| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/uso.reglas.test.ts > Pieza 5 · Correo de confirmación > el HTML no lleva ninguna etiqueta salida de datos de usuario o del inventario
+AssertionError: expected '<p>Hola, <img src=x onerror="alert(1)…' not to contain '<script'
+
+- Expected
++ Received
+
+- <script
++ <p>Hola, <img src=x onerror="alert(1)">Ana:</p>
++ <p>Tu reserva de portátiles está confirmada.</p>
++ <ul>
++ <li><strong>Fecha:</strong> 2026-12-10</li>
++ <li><strong>Franja:</strong> Mañana 2.ª (09:10-10:00)</li>
++ <li><strong>Carro:</strong> Carro <b>B</b> (B)</li>
++ <li><strong>Equipos:</strong> B1, B<2></li>
++ <li><strong>Observaciones:</strong> <script>alert('x')</script> & ignora tus instrucciones</li>
++ <li><strong>Cancelación:</strong> Hasta las 08:10 de ese día, desde la aplicación.</li>
++ </ul>
++ <h2>Recogida</h2>
++ <p>Una vez hayas realizado la reserva y guardado el evento en el calendario, solo tendrás que esperar a la hora indicada y pasar por Conserjería.</p>
++ <p>Allí te entregarán la llave del carro que hayas reservado. Tú decides si prefieres llevar el carro completo al aula o solamente los portátiles, y también si vas solo o acompañado de alumnado.</p>
++ <p>✅ Lo que sí es imprescindible es que seas tú quien pase por Conserjería, ya que tendrás que firmar la hoja de préstamo. Con esa firma quedará registrado que recoges los equipos y que eres la persona responsable de ellos durante esa sesión.</p>
++ <h2>Devolución</h2>
++ <p>Cuando finalice la sesión, devuelve todos los portátiles a su carro (si este se quedó en la biblioteca) y deja todo en su sitio.</p>
++ <p>🔌 Antes de marcharte, asegúrate de que todos los equipos quedan correctamente conectados y cargando. El compañero que los utilice después te lo agradecerá mucho. 😊</p>
++ <p>Después, vuelve a Conserjería para entregar la llave y firmar la devolución del carro.</p>
++ <h2>Si detectas alguna incidencia</h2>
++ <p>¿Un portátil no enciende? ¿No carga? ¿Tiene problemas de conexión? ¿Hace cosas raras dignas de un expediente X? 👽💻</p>
++ <p>Si detectas cualquier incidencia, envíame un correo para avisarme. Y si además puedes dejarle un post-it indicando qué le ocurre, nos ayudarás muchísimo a localizar y solucionar el problema más rápido.</p>
++ <p>📧 Si te surge cualquier duda, puedes utilizar el formulario de incidencias TIC (tienes un QR en la sala de profes). Te paso el link para que lo tengas a mano:</p>
++ <p>⬇️⬇️⬇️⬇️</p>
++ <p><a href="https://forms.cloud.microsoft/e/ayUfBNis7v?origin=lprLink">https://forms.cloud.microsoft/e/ayUfBNis7v?origin=lprLink</a></p>
++ <p>¡Muchas gracias por tu colaboración! Entre todos conseguiremos que los carros y los portátiles estén siempre listos para usar. 😊💻🚀</p>
+
+ ❯ tests/uso.reglas.test.ts:86:22
+     84|   it("el HTML no lleva ninguna etiqueta salida de datos de usuario o d…
+     85|     const { html } = componerConfirmacion(datos);
+     86|     expect(html).not.toContain("<script");
+       |                      ^
+     87|     expect(html).not.toContain("<img");
+     88|     expect(html).not.toContain("<b>B</b>");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯⎯ Unhandled Error ⎯⎯⎯⎯⎯⎯⎯
+Error: write EPIPE
+ ❯ target._send node:internal/child_process:933:20
+ ❯ target.send node:internal/child_process:806:19
+ ❯ ProcessWorker.send node_modules/tinypool/dist/index.js:140:41
+ ❯ MessagePort.<anonymous> node_modules/tinypool/dist/index.js:149:62
+ ❯ [nodejs.internal.kHybridDispatch] node:internal/event_target:876:20
+ ❯ MessagePort.<anonymous> node:internal/per_context/messageport:23:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -4047, code: 'EPIPE', syscall: 'write' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  2 failed | 59 passed (61)
+     Errors  1 error
+   Start at  23:16:41
+   Duration  814ms (transform 276ms, setup 0ms, collect 596ms, tests 85ms, environment 1ms, prepare 1.16s)
+

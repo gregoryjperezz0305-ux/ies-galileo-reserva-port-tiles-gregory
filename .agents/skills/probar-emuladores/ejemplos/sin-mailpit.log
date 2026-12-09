@@ -1,0 +1,361 @@
+
+> test
+> npm --prefix functions test
+
+
+> test
+> npm run test:unit && npm run test:emulators && npm run test:e2e
+
+
+> test:unit
+> vitest run tests/inventario.csv.test.ts tests/inventario.regresiones.test.ts tests/acceso.codigo.test.ts tests/reservas.reglas.test.ts tests/prestamos.reglas.test.ts tests/uso.reglas.test.ts
+
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/functions
+
+ ✓ tests/inventario.csv.test.ts (5 tests) 11ms
+ ✓ tests/acceso.codigo.test.ts (8 tests) 15ms
+ ✓ tests/inventario.regresiones.test.ts (6 tests) 6ms
+ ✓ tests/prestamos.reglas.test.ts (13 tests) 12ms
+ ✓ tests/uso.reglas.test.ts (13 tests) 12ms
+ ✓ tests/reservas.reglas.test.ts (22 tests) 14ms
+
+ Test Files  6 passed (6)
+      Tests  67 passed (67)
+   Start at  22:29:47
+   Duration  647ms (transform 363ms, setup 0ms, collect 735ms, tests 70ms, environment 1ms, prepare 1.00s)
+
+
+> test:emulators
+> firebase emulators:exec --only firestore --project demo-reserva-portatiles "npx vitest run --no-file-parallelism tests/inventario.emulator.test.ts tests/acceso.emulator.test.ts tests/reservas.emulator.test.ts tests/prestamos.emulator.test.ts tests/uso.emulator.test.ts tests/firestore.rules.test.ts"
+
+i  emulators: Starting emulators: firestore
+i  emulators: Detected demo project ID "demo-reserva-portatiles", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  Running script: npx vitest run --no-file-parallelism tests/inventario.emulator.test.ts tests/acceso.emulator.test.ts tests/reservas.emulator.test.ts tests/prestamos.emulator.test.ts tests/uso.emulator.test.ts tests/firestore.rules.test.ts
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/functions
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite al profesor leer carros, portátiles y su propio perfil, pero le deniega escribir o ver otros usuarios
+[2026-12-09T21:29:57.409Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3722 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L67, false for 'create' @ L120, false for 'update' @ L67, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite al profesor leer carros, portátiles y su propio perfil, pero le deniega escribir o ver otros usuarios
+[2026-12-09T21:29:57.433Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3723 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite al profesor leer carros, portátiles y su propio perfil, pero le deniega escribir o ver otros usuarios
+[2026-12-09T21:29:57.453Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3724 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L89, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite a coordinadora_tic gestionar carros, portátiles y profesores, pero le deniega crear/modificar admins o datos inválidos
+[2026-12-09T21:29:57.641Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3726 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite a coordinadora_tic gestionar carros, portátiles y profesores, pero le deniega crear/modificar admins o datos inválidos
+[2026-12-09T21:29:57.662Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3727 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite a coordinadora_tic gestionar carros, portátiles y profesores, pero le deniega crear/modificar admins o datos inválidos
+[2026-12-09T21:29:57.721Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3728 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L87, false for 'create' @ L120, false for 'update' @ L89, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > permite a coordinadora_tic gestionar carros, portátiles y profesores, pero le deniega crear/modificar admins o datos inválidos
+[2026-12-09T21:29:57.743Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3729 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L89:24 for 'update' @ L89, false for 'update' @ L120, false for 'update' @ L89, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > nadie lee ni escribe los códigos de acceso ni el registro de correos
+[2026-12-09T21:29:58.386Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3732 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > nadie lee ni escribe los códigos de acceso ni el registro de correos
+[2026-12-09T21:29:58.424Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3733 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > nadie lee ni escribe los códigos de acceso ni el registro de correos
+[2026-12-09T21:29:58.449Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3734 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > nadie lee ni escribe los códigos de acceso ni el registro de correos
+[2026-12-09T21:29:58.473Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3735 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > los préstamos solo los escribe el servidor y el profesor no los ve
+[2026-12-09T21:29:58.980Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3740 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > los préstamos solo los escribe el servidor y el profesor no los ve
+[2026-12-09T21:29:58.990Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3741 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > los préstamos solo los escribe el servidor y el profesor no los ve
+[2026-12-09T21:29:59.010Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3742 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > los préstamos solo los escribe el servidor y el profesor no los ve
+[2026-12-09T21:29:59.020Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3743 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > los préstamos solo los escribe el servidor y el profesor no los ve
+[2026-12-09T21:29:59.039Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3744 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > los préstamos solo los escribe el servidor y el profesor no los ve
+[2026-12-09T21:29:59.055Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3745 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.193Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f374a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.218Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f374b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L75, false for 'create' @ L120, evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'create' @ L75, false for 'create' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.255Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f374c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.272Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f374d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.287Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f374e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L82:24 for 'delete' @ L82, false for 'delete' @ L120, false for 'delete' @ L82, false for 'delete' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.324Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3750 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.340Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3751 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L75, false for 'create' @ L120, evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'create' @ L75, false for 'create' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.360Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3752 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.373Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3753 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L78:24 for 'update' @ L78, false for 'update' @ L120, false for 'update' @ L78, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones
+[2026-12-09T21:29:59.390Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3754 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+evaluation error at L82:24 for 'delete' @ L82, false for 'delete' @ L120, false for 'delete' @ L82, false for 'delete' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.533Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3758 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.544Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3759 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.566Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f375a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.584Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f375c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.616Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f375d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.630Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f375e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.645Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f375f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'update' @ L120
+
+stderr | tests/firestore.rules.test.ts > Pieza 1 · Reglas de seguridad de Firestore > las reservas, franjas y cerrojos solo los escribe el servidor
+[2026-12-09T21:29:59.667Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x669f3761 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L120, false for 'update' @ L120
+
+ ✓ tests/firestore.rules.test.ts (12 tests) 4768ms
+   ✓ Pieza 1 · Reglas de seguridad de Firestore > deniega lectura y escritura a usuarios no autenticados 766ms
+   ✓ Pieza 1 · Reglas de seguridad de Firestore > permite al profesor leer carros, portátiles y su propio perfil, pero le deniega escribir o ver otros usuarios 453ms
+   ✓ Pieza 1 · Reglas de seguridad de Firestore > el estado «prestado» solo lo ponen y lo quitan préstamos y devoluciones 347ms
+ ✓ tests/reservas.emulator.test.ts (15 tests) 16346ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > guarda la reserva con el nombre de la ficha, no con el que diga el cliente 544ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > tras 3 equipos reservados otro docente ve el resto y puede reservarlos 721ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > el carro completo no deja reservar ni un equipo en esa franja 552ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > los equipos en mantenimiento o prestados no se pueden reservar 440ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > la disponibilidad no revela quién ha reservado 324ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > solo ofrece carros activos en modo reserva o ambos 327ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > aplica la ventana de un mes y bloquea la comida 504ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > no deja reservar a quien está desactivado o bloqueado temporalmente 376ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > de 5 peticiones simultáneas del mismo carro acepta exactamente una 3737ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > dos peticiones simultáneas por el mismo portátil: solo una lo consigue 3732ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > dos peticiones simultáneas de portátiles distintos se aceptan las dos 3697ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > cancelar hasta 1 hora antes libera los equipos; después se rechaza 519ms
+   ✓ Pieza 3 · Servicio de reservas contra Firestore Emulator > nadie cancela la reserva de otra persona ni puede saber si existe 372ms
+ ✓ tests/prestamos.emulator.test.ts (11 tests) 7262ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > registra el préstamo con los datos del servidor y deja el equipo prestado 459ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > no presta equipos de carros solo de reserva, inactivos, en mantenimiento o dados de baja 449ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > de 4 préstamos simultáneos del mismo portátil acepta exactamente uno 3703ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > devolución en óptimas condiciones: equipo disponible y teléfono borrado 358ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > con pequeños desperfectos vuelve a disponible y conserva el teléfono 347ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > «no apto» manda el equipo a mantenimiento: ni se reserva ni se presta 416ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > no devuelve dos veces, ni con un estado inventado, ni lo hace un profesor 377ms
+   ✓ Pieza 4 · Servicio de préstamos contra Firestore Emulator > los errores no repiten los datos del alumno 305ms
+ ✓ tests/uso.emulator.test.ts (8 tests) 3421ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > la 4.ª semana seguida en el mismo día y franja avisa, aunque cambie el carro 430ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > cuentan las confirmadas y recogidas, no las canceladas ni las no presentadas 545ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > no avisa si falta una semana, si es otra franja o si las reservas son de otra persona 513ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > envía la confirmación al correo de la ficha y lo anota en correos_log 376ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > no envía dos veces la misma confirmación 395ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > si falla el SMTP la reserva se mantiene y queda pendiente de reintento, sin datos personales 406ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > con el SMTP real apagado tampoco se pierde la reserva 381ms
+   ✓ Pieza 5 · Aviso de 4.ª semana y correo de confirmación contra el emulador > una reserva inexistente o sin correo en la ficha se anota como error sin enviar 373ms
+stderr | tests/acceso.emulator.test.ts > Pieza 2 · Servicio de acceso contra Firestore Emulator > si falla el correo no lanza error y permite reintentar al momento
+No se pudo enviar el código de acceso: error SMTP
+
+ ✓ tests/acceso.emulator.test.ts (16 tests) 8976ms
+   ✓ Pieza 2 · Servicio de acceso contra Firestore Emulator > tras 5 fallos ya no vale ni el código correcto, aunque lleguen a la vez 3619ms
+   ✓ Pieza 2 · Servicio de acceso contra Firestore Emulator > dos verificaciones simultáneas solo dan una sesión 3216ms
+   ✓ Pieza 2 · Servicio de acceso contra Firestore Emulator > limita los reenvíos y no permite recuperar intentos pidiendo sin parar 527ms
+ ✓ tests/inventario.emulator.test.ts (5 tests) 669ms
+
+ Test Files  6 passed (6)
+      Tests  67 passed (67)
+   Start at  22:29:54
+   Duration  46.28s (transform 204ms, setup 0ms, collect 3.24s, tests 41.44s, environment 1ms, prepare 596ms)
+
++  Script exited successfully (code 0)
+i  emulators: Shutting down emulators.
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+> test:e2e
+> npm run build && firebase emulators:exec --only auth,functions,firestore --project demo-reserva-portatiles "npx vitest run --no-file-parallelism tests/acceso.e2e.test.ts tests/reservas.e2e.test.ts tests/prestamos.e2e.test.ts tests/uso.e2e.test.ts"
+
+
+> build
+> tsc
+
+i  emulators: Starting emulators: auth, functions, firestore
+i  emulators: Detected demo project ID "demo-reserva-portatiles", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+i  firestore: Firestore Emulator logging to firestore-debug.log
++  firestore: Firestore Emulator was started in standard edition.
++  firestore: Firestore Emulator UI websocket is running on 9150.
+i  functions: Watching "<repo>\functions" for Cloud Functions...
+!  functions: package.json indicates an outdated version of firebase-functions. Please upgrade using npm install --save firebase-functions@latest in your functions directory.
+!  functions: Please note that there will be breaking changes when you upgrade.
+!  functions: Your requested "node" version "20" doesn't match your global version "26". Using node@26 from host.
+Serving at port 8792
+
++  functions: Loaded functions definitions from source: estadoEmulador, solicitarCodigo, verificarCodigo, consultarDisponibilidad, crearReserva, cancelarReserva, crearPrestamo, devolverPrestamo.
++  functions[us-central1-estadoEmulador]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/estadoEmulador).
++  functions[us-central1-solicitarCodigo]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/solicitarCodigo).
++  functions[us-central1-verificarCodigo]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/verificarCodigo).
++  functions[us-central1-consultarDisponibilidad]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/consultarDisponibilidad).
++  functions[us-central1-crearReserva]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/crearReserva).
++  functions[us-central1-cancelarReserva]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/cancelarReserva).
++  functions[us-central1-crearPrestamo]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/crearPrestamo).
++  functions[us-central1-devolverPrestamo]: http function initialized (http://127.0.0.1:5001/demo-reserva-portatiles/us-central1/devolverPrestamo).
+i  Running script: npx vitest run --no-file-parallelism tests/acceso.e2e.test.ts tests/reservas.e2e.test.ts tests/prestamos.e2e.test.ts tests/uso.e2e.test.ts
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 <repo>/functions
+
+i  functions: Beginning execution of "us-central1-consultarDisponibilidad"
+i  functions: Finished "us-central1-consultarDisponibilidad" in 25.4854ms
+i  functions: Beginning execution of "us-central1-crearReserva"
+i  functions: Finished "us-central1-crearReserva" in 14.2429ms
+i  functions: Beginning execution of "us-central1-cancelarReserva"
+i  functions: Finished "us-central1-cancelarReserva" in 19.0367ms
+i  functions: Beginning execution of "us-central1-consultarDisponibilidad"
+i  functions: Finished "us-central1-consultarDisponibilidad" in 423.9204ms
+i  functions: Beginning execution of "us-central1-crearReserva"
+i  functions: Finished "us-central1-crearReserva" in 631.937ms
+i  functions: Beginning execution of "us-central1-crearReserva"
+i  functions: Finished "us-central1-crearReserva" in 156.7124ms
+i  functions: Beginning execution of "us-central1-cancelarReserva"
+i  functions: Finished "us-central1-cancelarReserva" in 410.7925ms
+i  functions: Beginning execution of "us-central1-cancelarReserva"
+i  functions: Finished "us-central1-cancelarReserva" in 86.7955ms
+i  functions: Beginning execution of "us-central1-consultarDisponibilidad"
+i  functions: Finished "us-central1-consultarDisponibilidad" in 49.6719ms
+ ✓ tests/reservas.e2e.test.ts (3 tests) 11608ms
+   ✓ Pieza 3 · Reservas de extremo a extremo > sin sesión no se puede consultar ni reservar 7767ms
+   ✓ Pieza 3 · Reservas de extremo a extremo > un token con un rol que no es el de la ficha no sirve 596ms
+   ✓ Pieza 3 · Reservas de extremo a extremo > el profesor reserva, ve solo lo suyo, choca con otro y cancela 1867ms
+i  functions: Beginning execution of "us-central1-crearPrestamo"
+i  functions: Finished "us-central1-crearPrestamo" in 16.0421ms
+i  functions: Beginning execution of "us-central1-devolverPrestamo"
+i  functions: Finished "us-central1-devolverPrestamo" in 17.7144ms
+i  functions: Beginning execution of "us-central1-crearPrestamo"
+i  functions: Finished "us-central1-crearPrestamo" in 439.3352ms
+i  functions: Beginning execution of "us-central1-crearPrestamo"
+i  functions: Finished "us-central1-crearPrestamo" in 59.8582ms
+i  functions: Beginning execution of "us-central1-devolverPrestamo"
+i  functions: Finished "us-central1-devolverPrestamo" in 490.9196ms
+ ✓ tests/prestamos.e2e.test.ts (3 tests) 6689ms
+   ✓ Pieza 4 · Préstamos de extremo a extremo > sin sesión no se puede prestar ni devolver 5275ms
+   ✓ Pieza 4 · Préstamos de extremo a extremo > un profesor no puede prestar ni leer préstamos 562ms
+   ✓ Pieza 4 · Préstamos de extremo a extremo > la coordinadora presta, lo ve en préstamos activos y lo devuelve no apto 696ms
+i  functions: Beginning execution of "us-central1-crearReserva"
+i  functions: Finished "us-central1-crearReserva" in 179.4518ms
+ ❯ tests/uso.e2e.test.ts (2 tests | 1 failed) 455ms
+   × Pieza 5 · Confirmación de reserva de extremo a extremo > el correo llega a Mailpit una sola vez, con las normas y el texto del usuario escapado 5ms
+     → Mailpit no responde en 127.0.0.1:8025. Arráncalo con: npm run mail
+ ❯ tests/acceso.e2e.test.ts (2 tests | 2 skipped) 12ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/acceso.e2e.test.ts > Pieza 2 · Acceso de extremo a extremo
+Error: Mailpit no responde en 127.0.0.1:8025. Arráncalo con: npm run mail
+ ❯ tests/acceso.e2e.test.ts:42:13
+     40|   beforeAll(async () => {
+     41|     await fetch(`${MAILPIT}/messages`, { method: "DELETE" }).catch(() …
+     42|       throw new Error("Mailpit no responde en 127.0.0.1:8025. Arráncal…
+       |             ^
+     43|     });
+     44|     const csv = fs.readFileSync(path.resolve(__dirname, "../../datos-s…
+ ❯ tests/acceso.e2e.test.ts:41:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/uso.e2e.test.ts > Pieza 5 · Confirmación de reserva de extremo a extremo > el correo llega a Mailpit una sola vez, con las normas y el texto del usuario escapado
+Error: Mailpit no responde en 127.0.0.1:8025. Arráncalo con: npm run mail
+ ❯ tests/uso.e2e.test.ts:71:15
+     69|     const busqueda = await fetch(`${MAILPIT}/search?query=${encodeURIC…
+     70|       () => {
+     71|         throw new Error("Mailpit no responde en 127.0.0.1:8025. Arránc…
+       |               ^
+     72|       }
+     73|     );
+ ❯ tests/uso.e2e.test.ts:69:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  1 failed | 7 passed | 2 skipped (10)
+   Start at  22:30:54
+   Duration  23.03s (transform 81ms, setup 0ms, collect 3.33s, tests 18.76s, environment 1ms, prepare 346ms)
+
+!  Script exited unsuccessfully (code 1)
+i  emulators: Shutting down emulators.
+i  functions: Stopping Functions Emulator
+i  firestore: Stopping Firestore Emulator
+!  Firestore Emulator has exited upon receiving signal: SIGINT
+i  auth: Stopping Authentication Emulator
+i  eventarc: Stopping Eventarc Emulator
+i  tasks: Stopping Cloud Tasks Emulator
+i  hub: Stopping emulator hub
+i  logging: Stopping Logging Emulator
+
+Error: Script "npx vitest run --no-file-parallelism tests/acceso.e2e.test.ts tests/reservas.e2e.test.ts tests/prestamos.e2e.test.ts tests/uso.e2e.test.ts" exited with code 1
