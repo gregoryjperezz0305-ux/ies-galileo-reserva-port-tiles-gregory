@@ -189,3 +189,29 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de mi revisión y de probar la pantalla.
 - **Decisión y por qué:** Préstamos y devoluciones solo desde Functions con transacción, porque cambian dos documentos a la vez y las reglas no pueden garantizarlo. El teléfono se borra solo si vuelve en óptimas condiciones (como dice la especificación); en los otros casos puede hacer falta contactar con la familia. El equipo queda prestado al registrar, así que no se valida el inicio pero sí que el fin no esté pasado.
 - **Commit(s) relacionados:** de `9e6fcfd` al commit de esta entrada.
+
+### 2026-12-09 · Fase 3 · Integración en main y entorno de correo
+
+- **Objetivo:** Dejar `main` al día antes de seguir y subir la Pieza 4.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Prompt:**
+  > Haz tú por tu cuenta lo que sea necesario para seguir con el proyecto funcionando y empezar la pieza 5. Sí, haz push de la rama pieza-4 a origin, cuando sea el momento indicado y pieza-3 ya esté en main (tú lo vas a hacer).
+- **Qué devolvió:** Las ramas `pieza-1`, `pieza-2` y `pieza-3` estaban apiladas y ninguna en `main`. Se unieron en orden con un commit de merge por pieza (`6e3ec3a`, `ee1bcd4`, `0dd7eac`); `main` quedó idéntico a `pieza-3`. Después se subieron `main` y `pieza-4`.
+- **Qué revisaste y qué encontraste:** No hay `gh` instalado, así que no se usaron pull requests para esas uniones. WSL y Docker no están instalados. El agente intentó descargar el ejecutable oficial de Mailpit para Windows y el control de permisos lo denegó; no se buscó otra vía.
+- **Qué hiciste:** Pendiente: instalar Mailpit (Docker Desktop con WSL, o el ejecutable de Mailpit) para que pasen las pruebas de correo.
+- **Decisión y por qué:** `pieza-4` no se unió a `main` sin revisión: la Pieza 5 sale de `pieza-4`.
+- **Commit(s) relacionados:** `6e3ec3a`, `ee1bcd4`, `0dd7eac`.
+
+### 2026-12-09 · Fase 3 · Pieza 5 (nivel mínimo): regla del mes, 4.ª semana y correo de confirmación
+
+- **Objetivo:** Regla del mes, aviso a la 4.ª semana seguida y correo de confirmación con el texto de `docs/correo_reserva.md`, escapando el texto del usuario.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `docs/especificacion.md` (R3.2, R5.1, R5.3, modelo `correos_log`), `PLAN.md` §5, `docs/correo_reserva.md` y el repositorio tras la Pieza 4.
+- **Prompt:**
+  > Construye esta Pieza 5, nivel mínimo: regla del mes, aviso a la 4.ª semana seguida y correo de confirmación con el texto de docs/correo_reserva.md (escapando el texto del usuario) siguiendo docs/especificacion.md, en una rama "pieza-N". Escribe primero las pruebas (Vitest y @firebase/rules-unit-testing contra los emuladores) y después el código. Haz commits pequeños. Al terminar, ejecuta todas las pruebas, enséñame el resultado, haz push de la rama y dime cómo abrir la pull request. Añade al diario los prompts clave y lo que hubo que corregir.
+- **Qué devolvió:** Rama `pieza-5` con las pruebas primero. La regla del mes ya estaba en la Pieza 3: se añadieron bordes (medianoche de Madrid frente a UTC, último día admitido) y que la pantalla mueva los límites si cambia el día. Después: aviso `aviso4Semanas` dentro de la transacción, correo de confirmación con registro en `correos_log` y la pantalla con el aviso y el estado del correo.
+- **Qué hubo que corregir:** Otra vez caracteres invisibles en un fichero, una edición por script aplicada a medias por los finales de línea y un texto de documentación estropeado porque `bash` ejecutó las comillas invertidas (`docs/revision-critica.md`, 16–18).
+- **Qué revisaste y qué encontraste:** `npm test`: 67 unitarias y 67 contra el emulador en verde; de extremo a extremo, 7 en verde, 1 fallida y 2 omitidas, todas por **falta de Mailpit**. Rompiendo el escape o el filtro de estados, las pruebas fallan. **El correo no se ha visto llegar a ningún buzón** y la pantalla no se ha probado en el navegador.
+- **Qué hiciste:** Pendiente de mi revisión y de repetir `npm test` con Mailpit.
+- **Decisión y por qué:** El texto de Soraya se guarda junto a las Functions (se despliegan solas) y una prueba lo compara con el documento. Si el SMTP falla, la reserva se mantiene y el error se anota solo por su código, para no guardar direcciones en el registro. Los QR quedan fuera hasta la ampliación.
+- **Commit(s) relacionados:** de `967467f` al commit de esta entrada.

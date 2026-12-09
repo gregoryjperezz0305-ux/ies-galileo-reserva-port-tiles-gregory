@@ -65,7 +65,7 @@ Fuera del emulador son obligatorias las variables de `functions/.env.example`.
 npm test
 ```
 
-Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas contra el emulador, y los recorridos completos de acceso (necesita Mailpit encendido), de reservas y de préstamos. Apaga antes los emuladores: usan los mismos puertos.
+Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas contra el emulador, y los recorridos completos de acceso y de confirmación por correo (necesitan Mailpit encendido), de reservas y de préstamos. Apaga antes los emuladores: usan los mismos puertos.
 
 ## Estado del desarrollo
 
@@ -75,7 +75,7 @@ Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas con
 | 2 · Acceso por código y roles | Hecha (falta comprobarla con Mailpit) |
 | 3 · Reservas y disponibilidad | Hecha (incluye la cancelación hasta 1 hora antes) |
 | 4 · Préstamos | Hecha (sin recorrido en navegador) |
-| 5 · Reglas de uso y correos | Pendiente |
+| 5 · Reglas de uso y correos | Nivel mínimo hecho (regla del mes, aviso de la 4.ª semana y correo de confirmación; falta comprobar el correo con Mailpit) |
 
 ## Contenido
 - [`PLAN.md`](PLAN.md): el **acuerdo con la coordinadora TIC**. Es el encargo vigente.
