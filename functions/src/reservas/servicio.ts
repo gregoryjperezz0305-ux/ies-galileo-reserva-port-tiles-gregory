@@ -1,26 +1,12 @@
 import { FieldValue, Firestore } from "firebase-admin/firestore";
+import { ErrorNegocio as ErrorReserva, identificador } from "../comun/errores";
 import { limpiarObservaciones, motivoFueraDePlazo, resolverSeleccion, sePuedeCancelar, situacionCarro } from "./reglas";
 import { fechaValida } from "./tiempo";
 import { Franja, Ocupacion, SituacionCarro, TipoReserva } from "./tipos";
 
-type CodigoError = "invalid-argument" | "not-found" | "permission-denied" | "failed-precondition" | "aborted";
-
-/** Error con un mensaje que se puede enseñar al usuario tal cual. */
-export class ErrorReserva extends Error {
-  constructor(readonly codigo: CodigoError, mensaje: string) {
-    super(mensaje);
-  }
-}
+export { ErrorReserva };
 
 const ESTADOS_QUE_OCUPAN = ["confirmada", "recogida"];
-
-// Un identificador del cliente nunca puede cambiar la ruta del documento.
-function identificador(valor: unknown, campo: string): string {
-  if (typeof valor !== "string" || !/^[^/]{1,200}$/.test(valor) || /^(\.\.?|__.*__)$/.test(valor)) {
-    throw new ErrorReserva("invalid-argument", `Falta o no es válido: ${campo}.`);
-  }
-  return valor;
-}
 
 function validarHueco(fecha: unknown, franjaId: unknown) {
   if (!fechaValida(fecha)) throw new ErrorReserva("invalid-argument", "La fecha no es válida.");

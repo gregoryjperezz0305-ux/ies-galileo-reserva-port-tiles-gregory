@@ -9,11 +9,12 @@ import {
   solicitarCodigo as solicitar,
   verificarCodigo as verificar
 } from "./acceso/servicio";
+import { ErrorNegocio } from "./comun/errores";
+import { crearPrestamo as prestar, devolverPrestamo as devolver } from "./prestamos/servicio";
 import {
   cancelarReserva as cancelar,
   consultarDisponibilidad as consultar,
-  crearReserva as crear,
-  ErrorReserva
+  crearReserva as crear
 } from "./reservas/servicio";
 
 if (getApps().length === 0) {
@@ -73,7 +74,7 @@ async function conSesion<T>(request: CallableRequest, accion: (uid: string) => P
   try {
     return await accion(uid);
   } catch (error) {
-    if (error instanceof ErrorReserva) throw new HttpsError(error.codigo, error.message);
+    if (error instanceof ErrorNegocio) throw new HttpsError(error.codigo, error.message);
     throw error;
   }
 }
@@ -89,6 +90,18 @@ export const crearReserva = onCall((request) =>
 export const cancelarReserva = onCall((request) =>
   conSesion(request, async (uid) => {
     await cancelar(getFirestore(), uid, request.data?.reservaId);
+    return { ok: true };
+  })
+);
+
+// Solo coordinadora TIC o admin: el servicio lo vuelve a comprobar dentro de la transacción.
+export const crearPrestamo = onCall((request) =>
+  conSesion(request, (uid) => prestar(getFirestore(), uid, request.data))
+);
+
+export const devolverPrestamo = onCall((request) =>
+  conSesion(request, async (uid) => {
+    await devolver(getFirestore(), uid, request.data);
     return { ok: true };
   })
 );

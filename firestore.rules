@@ -68,10 +68,18 @@ service cloud.firestore {
       allow delete: if isTicOrAdmin();
     }
 
+    // «prestado» solo lo ponen y lo quitan las Functions de préstamo y devolución:
+    // si no, el equipo y su préstamo activo podrían dejar de cuadrar.
     match /portatiles/{portatilId} {
       allow read: if activo();
-      allow create, update: if isTicOrAdmin() && validPortatil(request.resource.data);
-      allow delete: if isTicOrAdmin();
+      allow create: if isTicOrAdmin()
+        && validPortatil(request.resource.data)
+        && request.resource.data.estado != 'prestado';
+      allow update: if isTicOrAdmin()
+        && validPortatil(request.resource.data)
+        && (request.resource.data.estado == resource.data.estado
+          || (request.resource.data.estado != 'prestado' && resource.data.estado != 'prestado'));
+      allow delete: if isTicOrAdmin() && resource.data.estado != 'prestado';
     }
 
     match /usuarios/{uid} {
@@ -96,7 +104,8 @@ service cloud.firestore {
         || (activo() && resource.data.uidProfesor == request.auth.uid);
     }
 
-    // Escrituras de préstamos e incidencias: se definen en las Piezas 4 y 5.
+    // Los préstamos solo los escriben las Functions (cambian a la vez préstamo y portátil).
+    // Llevan datos de menores: solo los lee la coordinadora TIC o el admin.
     match /prestamos/{prestamoId} {
       allow read: if isTicOrAdmin();
     }
