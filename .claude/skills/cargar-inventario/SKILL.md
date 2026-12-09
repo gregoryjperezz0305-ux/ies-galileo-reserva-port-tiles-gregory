@@ -9,7 +9,7 @@ description: Carga un CSV de inventario (carros y portátiles) y los usuarios si
 2. Ejecuta desde la raíz:
    - Inventario del centro: `npm run seed`
    - Otro CSV: `npm run seed -- ruta/al/inventario.csv`
-3. Resume del JSON de salida: `carrosCreados`, `portatilesCreados`, los equipos de `incompletos` (con lo que les falta) y las filas de `errores` (línea y motivo).
+3. Resume del JSON de salida: `carrosCreados`, `portatilesCreados`, `franjasCreadas` (horario de `data/franjas.json`), los equipos de `incompletos` (con lo que les falta) y las filas de `errores` (línea y motivo).
 
 ## Reglas
 

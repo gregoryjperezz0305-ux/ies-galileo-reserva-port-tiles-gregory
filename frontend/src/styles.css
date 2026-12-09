@@ -216,3 +216,54 @@ th {
   display: flex;
   gap: 0.4rem;
 }
+
+.bloque {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.bloque input {
+  display: block;
+  width: 100%;
+}
+
+.carro-reserva {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0 0 0.75rem;
+}
+
+.carro-reserva legend {
+  font-weight: 600;
+}
+
+.equipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.equipo:not(.libre) {
+  color: var(--muted);
+}
+
+.lista-reservas {
+  padding-left: 1.1rem;
+}
+
+.lista-reservas li {
+  margin-bottom: 0.6rem;
+}
+
+.equipos .equipo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.equipos .equipo input {
+  width: auto;
+  margin: 0;
+}

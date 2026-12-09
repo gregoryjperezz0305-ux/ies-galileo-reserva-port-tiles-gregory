@@ -32,7 +32,7 @@ async function confirmarOperacionesEnLotes(
  * Una importación nunca modifica lo que ya existe: la aplicación manda sobre el CSV.
  * Se usa create() para que una escritura concurrente falle en lugar de sobrescribirse.
  */
-async function crearSiNoExisten(
+export async function crearSiNoExisten(
   db: Firestore,
   documentos: Array<{ ref: DocumentReference; datos: object }>,
   actorUid: string

@@ -159,3 +159,17 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué hiciste:** Pendiente de mi revisión y de repetir `npm test` con Mailpit.
 - **Decisión y por qué:** Límite de reenvíos, mensaje de rechazo único y respuesta mínima de 1,5 s, para no permitir fuerza bruta ni revelar la lista (anotado en la especificación). El hash es un HMAC con secreto: un SHA-256 simple de 6 dígitos se rompe probando el millón de combinaciones.
 - **Commit(s) relacionados:** de `21f80c3` al commit de esta entrada.
+
+### 2026-12-08 · Fase 3 · Pieza 3: reservas y disponibilidad
+
+- **Objetivo:** Reservar carro completo o portátiles sueltos por franja, sin solapes, hasta un mes vista y con cancelación hasta 1 hora antes.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `docs/especificacion.md`, `PLAN.md`, `docs/decisiones.md` y el repositorio tras la Pieza 2.
+- **Prompt:**
+  > Construye la Pieza 3: reservas y disponibilidad (franjas de PLAN.md, carro completo o portátiles sueltos, sin solapes usando transacciones, hasta un mes vista, cancelación hasta 1 hora antes) siguiendo docs/especificacion.md, en una rama "pieza-N". Escribe primero las pruebas (Vitest y @firebase/rules-unit-testing contra los emuladores) y después el código. Haz commits pequeños. Al terminar, ejecuta todas las pruebas, enséñame el resultado, haz push de la rama y dime cómo abrir la pull request. Añade al diario los prompts clave y lo que hubo que corregir.
+- **Qué devolvió:** Rama `pieza-3` con las pruebas primero y después las franjas como dato, las reglas puras, las Functions `consultarDisponibilidad`, `crearReserva` y `cancelarReserva`, las reglas de Firestore y las pantallas «Reservar» y «Mis reservas».
+- **Qué hubo que corregir:** Una prueba del recorrido dejaba rechazos sin recoger y la lista de portátiles se veía descolocada (`docs/revision-critica.md`, 11 y 12). La especificación ponía la cancelación en la Pieza 5 y el encargo la pedía ahora: se adelantó y quedó anotado.
+- **Qué revisaste y qué encontraste:** El agente comprobó que las pruebas de concurrencia fallan sin la transacción, pero no sin el documento testigo. En Edge hizo reservar, chocar, cancelar, poner un equipo en mantenimiento y cerrar sesión. El inicio de sesión de ese recorrido usó el receptor SMTP sustituto, **no Mailpit**.
+- **Qué hiciste:** Pendiente de mi revisión.
+- **Decisión y por qué:** Las reservas solo se escriben desde el servidor, porque `firestore.rules` no puede comprobar solapes. La disponibilidad la devuelve una Function para no abrir a todos las reservas ajenas, que llevan nombre y observaciones.
+- **Commit(s) relacionados:** de `6709b26` al commit de esta entrada.

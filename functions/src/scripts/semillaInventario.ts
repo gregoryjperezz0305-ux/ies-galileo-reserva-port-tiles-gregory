@@ -6,6 +6,7 @@ import {
   importarInventarioCsvEnFirestore,
   importarUsuariosCsvEnFirestore
 } from "../inventario/repositorio";
+import { importarFranjas } from "../reservas/franjas";
 import { entornoSemilla } from "./entornoSemilla";
 
 // Uso: npm run seed [-- ruta/a/otro_inventario.csv]
@@ -38,7 +39,10 @@ async function ejecutarSemilla() {
     "semilla-local"
   );
 
-  console.log(JSON.stringify({ ok: true, proyecto: projectId, ...inventario, ...usuarios }, null, 2));
+  const rutaFranjas = path.resolve(__dirname, "../../../data/franjas.json");
+  const franjasCreadas = await importarFranjas(db, JSON.parse(fs.readFileSync(rutaFranjas, "utf8")), "semilla-local");
+
+  console.log(JSON.stringify({ ok: true, proyecto: projectId, ...inventario, ...usuarios, franjasCreadas }, null, 2));
 }
 
 ejecutarSemilla().catch((err) => {

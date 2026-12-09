@@ -46,7 +46,7 @@ Comando único para compilar y arrancar todos los emuladores (`auth`, `functions
 npm start
 ```
 
-Con los emuladores encendidos, en **otra terminal**, carga el inventario y los usuarios sintéticos:
+Con los emuladores encendidos, en **otra terminal**, carga el inventario, los usuarios sintéticos y las franjas horarias:
 
 ```bash
 npm run seed
@@ -65,7 +65,7 @@ Fuera del emulador son obligatorias las variables de `functions/.env.example`.
 npm test
 ```
 
-Ejecuta las pruebas unitarias, las de repositorio, acceso y reglas contra el emulador, y el recorrido completo de acceso (necesita Mailpit encendido). Apaga antes los emuladores: usan los mismos puertos.
+Ejecuta las pruebas unitarias, las de repositorio, acceso, reservas y reglas contra el emulador, y los recorridos completos de acceso (necesita Mailpit encendido) y de reservas. Apaga antes los emuladores: usan los mismos puertos.
 
 ## Estado del desarrollo
 
@@ -73,7 +73,7 @@ Ejecuta las pruebas unitarias, las de repositorio, acceso y reglas contra el emu
 | --- | --- |
 | 1 · Inventario y administración | Hecha |
 | 2 · Acceso por código y roles | Hecha (falta comprobarla con Mailpit) |
-| 3 · Reservas y disponibilidad | Pendiente |
+| 3 · Reservas y disponibilidad | Hecha (incluye la cancelación hasta 1 hora antes) |
 | 4 · Préstamos | Pendiente |
 | 5 · Reglas de uso y correos | Pendiente |
 

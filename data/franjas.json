@@ -1,0 +1,18 @@
+[
+  {"id":"m1","turno":"manana","etiqueta":"1.ª","horaInicio":"08:15","horaFin":"09:05","reservable":true,"esRecreo":false,"orden":1},
+  {"id":"m2","turno":"manana","etiqueta":"2.ª","horaInicio":"09:10","horaFin":"10:00","reservable":true,"esRecreo":false,"orden":2},
+  {"id":"m3","turno":"manana","etiqueta":"3.ª","horaInicio":"10:05","horaFin":"10:55","reservable":true,"esRecreo":false,"orden":3},
+  {"id":"m-recreo","turno":"manana","etiqueta":"Recreo","horaInicio":"10:55","horaFin":"11:20","reservable":true,"esRecreo":true,"orden":4},
+  {"id":"m4","turno":"manana","etiqueta":"4.ª","horaInicio":"11:20","horaFin":"12:10","reservable":true,"esRecreo":false,"orden":5},
+  {"id":"m5","turno":"manana","etiqueta":"5.ª","horaInicio":"12:15","horaFin":"13:05","reservable":true,"esRecreo":false,"orden":6},
+  {"id":"m6","turno":"manana","etiqueta":"6.ª","horaInicio":"13:10","horaFin":"14:00","reservable":true,"esRecreo":false,"orden":7},
+  {"id":"m7","turno":"manana","etiqueta":"7.ª","horaInicio":"14:10","horaFin":"15:00","reservable":true,"esRecreo":false,"orden":8},
+  {"id":"comida","turno":"tarde","etiqueta":"Comida","horaInicio":"15:00","horaFin":"15:45","reservable":false,"esRecreo":false,"orden":9},
+  {"id":"t1","turno":"tarde","etiqueta":"1.ª","horaInicio":"15:45","horaFin":"16:35","reservable":true,"esRecreo":false,"orden":10},
+  {"id":"t2","turno":"tarde","etiqueta":"2.ª","horaInicio":"16:35","horaFin":"17:25","reservable":true,"esRecreo":false,"orden":11},
+  {"id":"t3","turno":"tarde","etiqueta":"3.ª","horaInicio":"17:25","horaFin":"18:15","reservable":true,"esRecreo":false,"orden":12},
+  {"id":"t-recreo","turno":"tarde","etiqueta":"Recreo","horaInicio":"18:15","horaFin":"18:35","reservable":true,"esRecreo":true,"orden":13},
+  {"id":"t4","turno":"tarde","etiqueta":"4.ª","horaInicio":"18:35","horaFin":"19:25","reservable":true,"esRecreo":false,"orden":14},
+  {"id":"t5","turno":"tarde","etiqueta":"5.ª","horaInicio":"19:25","horaFin":"20:15","reservable":true,"esRecreo":false,"orden":15},
+  {"id":"t6","turno":"tarde","etiqueta":"6.ª","horaInicio":"20:15","horaFin":"21:05","reservable":true,"esRecreo":false,"orden":16}
+]

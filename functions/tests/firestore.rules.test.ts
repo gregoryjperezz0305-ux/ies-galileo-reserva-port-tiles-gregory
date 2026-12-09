@@ -74,6 +74,10 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
       await setDoc(doc(db, "incidencias", "propia"), { uidProfesor: "prof-01", descripcion: "x" });
       await setDoc(doc(db, "incidencias", "ajena"), { uidProfesor: "prof-02", descripcion: "y" });
       await setDoc(doc(db, "otp_codigos", "h1"), { codigoHash: "z" });
+      await setDoc(doc(db, "franjas", "m1"), { etiqueta: "1.ª", reservable: true });
+      await setDoc(doc(db, "reservas", "propia"), { uidProfesor: "prof-01", estado: "confirmada" });
+      await setDoc(doc(db, "reservas", "ajena"), { uidProfesor: "prof-02", estado: "confirmada" });
+      await setDoc(doc(db, "cerrojos", "c1"), { version: 1 });
       await setDoc(doc(db, "usuarios", "admin-01"), {
         email: "admin@ejemplo.invalid",
         nombre: "Admin",
@@ -200,5 +204,25 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
     await assertFails(getDocs(collection(como("prof-01", "admin"), "usuarios")));
     await assertFails(getDoc(doc(como("intruso", "admin"), "carros", "A")));
     await assertFails(getDoc(doc(testEnv.authenticatedContext("autoregistrado").firestore(), "carros", "A")));
+  });
+
+  it("cada docente lee sus reservas y las franjas, pero no las reservas ajenas", async () => {
+    const prof = como("prof-01", "profesor");
+    await assertSucceeds(getDocs(collection(prof, "franjas")));
+    await assertSucceeds(getDoc(doc(prof, "reservas", "propia")));
+    await assertSucceeds(getDocs(query(collection(prof, "reservas"), where("uidProfesor", "==", "prof-01"))));
+    await assertFails(getDoc(doc(prof, "reservas", "ajena")));
+    await assertFails(getDocs(collection(prof, "reservas")));
+    await assertSucceeds(getDocs(collection(como("coord-01", "coordinadora_tic"), "reservas")));
+  });
+
+  it("las reservas, franjas y cerrojos solo los escribe el servidor", async () => {
+    for (const db of [como("prof-01", "profesor"), como("admin-01", "admin")]) {
+      await assertFails(setDoc(doc(db, "reservas", "nueva"), { uidProfesor: "prof-01", estado: "confirmada" }));
+      await assertFails(updateDoc(doc(db, "reservas", "propia"), { estado: "cancelada" }));
+      await assertFails(updateDoc(doc(db, "franjas", "m1"), { reservable: false }));
+      await assertFails(getDoc(doc(db, "cerrojos", "c1")));
+      await assertFails(setDoc(doc(db, "cerrojos", "c2"), { version: 1 }));
+    }
   });
 });

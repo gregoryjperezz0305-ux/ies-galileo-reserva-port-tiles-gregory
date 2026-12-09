@@ -1,4 +1,4 @@
-import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
+import { CallableRequest, HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { initializeApp, getApps } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
@@ -9,6 +9,12 @@ import {
   solicitarCodigo as solicitar,
   verificarCodigo as verificar
 } from "./acceso/servicio";
+import {
+  cancelarReserva as cancelar,
+  consultarDisponibilidad as consultar,
+  crearReserva as crear,
+  ErrorReserva
+} from "./reservas/servicio";
 
 if (getApps().length === 0) {
   initializeApp();
@@ -53,3 +59,36 @@ export const verificarCodigo = onCall(async (request) => {
   }
   return { token };
 });
+
+/** Exige sesión y que la ficha siga activa con el rol del token, igual que firestore.rules. */
+async function conSesion<T>(request: CallableRequest, accion: (uid: string) => Promise<T>): Promise<T> {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Inicia sesión para continuar.");
+  }
+  const { uid, token } = request.auth;
+  const ficha = (await getFirestore().collection("usuarios").doc(uid).get()).data();
+  if (ficha?.activo !== true || ficha.rol !== token.rol) {
+    throw new HttpsError("permission-denied", "Tu cuenta no está autorizada.");
+  }
+  try {
+    return await accion(uid);
+  } catch (error) {
+    if (error instanceof ErrorReserva) throw new HttpsError(error.codigo, error.message);
+    throw error;
+  }
+}
+
+export const consultarDisponibilidad = onCall((request) =>
+  conSesion(request, () => consultar(getFirestore(), request.data?.fecha, request.data?.franjaId))
+);
+
+export const crearReserva = onCall((request) =>
+  conSesion(request, (uid) => crear(getFirestore(), uid, request.data))
+);
+
+export const cancelarReserva = onCall((request) =>
+  conSesion(request, async (uid) => {
+    await cancelar(getFirestore(), uid, request.data?.reservaId);
+    return { ok: true };
+  })
+);

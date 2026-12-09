@@ -16,7 +16,7 @@ Método: **SDD** guiado por `docs/especificacion.md` y **TDD** en reglas de rese
 - Dependencias: `npm run setup`
 - Correo local (Docker): `npm run mail` · bandeja en `http://127.0.0.1:8025`
 - Compilar y arrancar emuladores locales: `npm start`
-- Cargar inventario y usuarios (con emuladores encendidos): `npm run seed`
+- Cargar inventario, usuarios y franjas (con emuladores encendidos): `npm run seed`
 - Pruebas (con emuladores apagados): `npm test`
 - Web local (Hosting): `http://127.0.0.1:5000` · Emulator UI: `http://127.0.0.1:4000`
 
