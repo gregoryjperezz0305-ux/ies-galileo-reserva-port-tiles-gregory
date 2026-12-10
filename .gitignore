@@ -21,6 +21,10 @@ storage-debug.log*
 .firebase/
 emulator-data/
 *.local
+# Salida de pruebas que propone el README y la skill probar-emuladores
+npm-test.log
+# Permisos locales del agente (pueden llevar rutas del equipo)
+.claude/settings.local.json
 
 # Sistema y editores
 .DS_Store
