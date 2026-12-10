@@ -86,7 +86,7 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué revisaste y qué encontraste:** Comprobé que en `docs/datos.md` aparecieran también los datos generados por el sistema (`uid`, hashes OTP, registros de correo, penalizaciones y logs) y que los 15 alumnos usaran exclusivamente identificadores genéricos (`Alumno Ficticio 01`–`15`) y teléfonos `600 000 001`–`015`.
 - **Qué hiciste:** Acepté la tabla y añadí explícitamente el borrado del teléfono del alumno cuando el portátil se devuelve en «óptimas condiciones» y la exclusión de contraseñas y PII en logs.
 - **Decisión y por qué:** Marcar como hipótesis el plazo de 30 días tras devolución correcta para confirmar con la coordinadora TIC y Jefatura de Estudios, y usar dominio `.invalid` + rango `600 000 0XX` en lugar de seudonimizar listados reales.
-- **Commit(s) relacionados:** commits de `datos-sinteticos/alumnos.csv` y `docs/datos.md`.
+- **Commit(s) relacionados:** `e38f761` (`docs/datos.md`) y `a729e7f` (`datos-sinteticos/alumnos.csv`).
 
 ### 2026-12-08 · Fase 1 · matriz de decisión de IA, lectura crítica y riesgos
 
@@ -129,7 +129,7 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
   > Lee GEMINI.md, docs/especificacion.md, docs/decisiones.md y docs/diario.md. Vengo de Antigravity, que se quedó sin cuota a mitad de la Pieza 1. Revisa con git status y git log en qué estado está la rama pieza-1 y dime qué falta. Copia el contenido de GEMINI.md a un CLAUDE.md para tener contexto. Añade una entrada al diario explicando el cambio de agente y por qué.
 - **Qué devolvió:** Un repaso de la rama, la lista de pendientes y `CLAUDE.md` a partir de `GEMINI.md`.
 - **Qué revisaste y qué encontraste:** El agente compiló `functions/` y ejecutó las pruebas (5 unitarias y 7 contra el emulador de Firestore, todas correctas) y la semilla (3 carros, 55 portátiles, 18 incompletos, 14 usuarios). La interfaz no se ha compilado ni probado (`frontend/` no tiene dependencias instaladas). Leyendo el código vio fallos que las pruebas no cubren: la semilla se pierde al cerrar su emulador, reimportar el CSV devuelve a `disponible` los equipos en mantenimiento o prestados, y editar un carro cambia su orden.
-- **Qué hiciste:** Pendiente de corregir; en este paso no se ha tocado el código.
+- **Qué hiciste:** Pendiente de corregir; en este paso no se ha tocado el código. *Seguimiento:* corregido en la entrada siguiente (`5f47c5d`).
 - **Decisión y por qué:** Mantener `GEMINI.md` y crear `CLAUDE.md` con las mismas reglas, para poder volver a Antigravity. `.geminiignore` no se aplica a Claude Code, así que las exclusiones quedan escritas como instrucción en `CLAUDE.md`.
 - **Commit(s) relacionados:** `db72b83`, `39e794a`, `38d2fd7` y el commit de esta entrada.
 
@@ -142,9 +142,9 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
   > Ok, sigue con los fallos y resuelve todo para seguir con la Pieza 2
 - **Qué devolvió:** Seis defectos corregidos, la interfaz compilada y probada, la skill `cargar-inventario`, `docs/revision-critica.md`, `docs/agentes.md` y el `README.md` al día.
 - **Qué revisaste y qué encontraste:** El agente ejecutó `npm test` (20 pruebas) y un recorrido en Edge contra los emuladores: alta, mantenimiento, baja, duplicados, orden de carros, texto con HTML y vista de profesor. Al añadir pruebas apareció un sexto fallo: los ficheros de emulador se borraban datos entre sí. En su recorrido hubo un falso negativo (leía el mensaje anterior), corregido en la prueba y repetido con el emulador vacío.
-- **Qué hiciste:** Pendiente de mi revisión antes de unir la rama.
+- **Qué hiciste:** Pendiente de mi revisión antes de unir la rama. *Seguimiento:* unida a `main` en local con `6e3ec3a`, sin pull request.
 - **Decisión y por qué:** El CSV pasa a ser solo carga inicial (crea, nunca actualiza), para que no deshaga cambios hechos en la aplicación. Se descarta fusionar campo a campo: no hay forma de saber qué dato es más reciente.
-- **Commit(s) relacionados:** los dos commits posteriores a `d209b39`.
+- **Commit(s) relacionados:** `5f47c5d` (correcciones) y `8339df2` (documentación).
 
 ### 2026-12-08 · Fase 3 · Pieza 2: acceso por código de un solo uso
 
@@ -156,7 +156,7 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué devolvió:** Rama `pieza-2` con las pruebas primero y después el servicio, las Functions `solicitarCodigo` y `verificarCodigo`, las reglas y la pantalla de acceso.
 - **Qué hubo que corregir:** Las reglas heredadas de la Pieza 1 dejaban leer a cualquier cuenta autenticada y no cortaban a los desactivados; `nodemailer` 7 tenía avisos graves; una prueba de colisión de identificadores no comprobaba nada. Detalle en `docs/revision-critica.md` (7–10).
 - **Qué revisaste y qué encontraste:** El agente ejecutó las 50 pruebas y un recorrido en Edge (mismo mensaje, código erróneo, entrada por rol, desactivación en caliente). **Mailpit no se probó:** Docker Desktop no arranca porque falta WSL, y el control de permisos del agente denegó el comando que descargaba el ejecutable. El recorrido se hizo contra un receptor SMTP mínimo escrito en una carpeta temporal.
-- **Qué hiciste:** Pendiente de mi revisión y de repetir `npm test` con Mailpit.
+- **Qué hiciste:** Pendiente de mi revisión y de repetir `npm test` con Mailpit. *Seguimiento:* unida a `main` con la PR #2 (`61a7a09`). Con Mailpit, el 2026-12-10, el correo llegó y las 10 pruebas de extremo a extremo pasaron. *Seguimiento:* unida a `main` con `ee1bcd4`, sin pull request. Con Mailpit, el 2026-12-10, todas las pruebas de acceso pasaron (entrada de la Fase 4).
 - **Decisión y por qué:** Límite de reenvíos, mensaje de rechazo único y respuesta mínima de 1,5 s, para no permitir fuerza bruta ni revelar la lista (anotado en la especificación). El hash es un HMAC con secreto: un SHA-256 simple de 6 dígitos se rompe probando el millón de combinaciones.
 - **Commit(s) relacionados:** de `21f80c3` al commit de esta entrada.
 
@@ -170,7 +170,7 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué devolvió:** Rama `pieza-3` con las pruebas primero y después las franjas como dato, las reglas puras, las Functions `consultarDisponibilidad`, `crearReserva` y `cancelarReserva`, las reglas de Firestore y las pantallas «Reservar» y «Mis reservas».
 - **Qué hubo que corregir:** Una prueba del recorrido dejaba rechazos sin recoger y la lista de portátiles se veía descolocada (`docs/revision-critica.md`, 11 y 12). La especificación ponía la cancelación en la Pieza 5 y el encargo la pedía ahora: se adelantó y quedó anotado.
 - **Qué revisaste y qué encontraste:** El agente comprobó que las pruebas de concurrencia fallan sin la transacción, pero no sin el documento testigo. En Edge hizo reservar, chocar, cancelar, poner un equipo en mantenimiento y cerrar sesión. El inicio de sesión de ese recorrido usó el receptor SMTP sustituto, **no Mailpit**.
-- **Qué hiciste:** Pendiente de mi revisión.
+- **Qué hiciste:** Pendiente de mi revisión. *Seguimiento:* unida a `main` con `0dd7eac`, sin pull request.
 - **Decisión y por qué:** Las reservas solo se escriben desde el servidor, porque `firestore.rules` no puede comprobar solapes. La disponibilidad la devuelve una Function para no abrir a todos las reservas ajenas, que llevan nombre y observaciones.
 - **Commit(s) relacionados:** de `6709b26` al commit de esta entrada.
 
@@ -186,7 +186,7 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
 - **Qué devolvió:** Como la Pieza 3 ya estaba hecha y subida, el agente siguió con la 4. Rama `pieza-4` (sale de `pieza-3`, que aún no está en `main`) con las pruebas primero; después las reglas puras, las Functions `crearPrestamo` y `devolverPrestamo`, las reglas de Firestore y la pantalla «Préstamos al alumnado».
 - **Qué hubo que corregir:** El inventario de la Pieza 1 permitía cambiar `prestado` a mano y descuadrar préstamo y equipo; un fichero no compilaba por dos caracteres invisibles; la lista usaba clases CSS inexistentes (`docs/revision-critica.md`, 13–15).
 - **Qué revisaste y qué encontraste:** El agente ejecutó `npm test`: 54 unitarias, 59 contra el emulador y 6 de extremo a extremo en verde; `acceso.e2e` falló (2 omitidas) porque **Mailpit no está encendido**: Docker sigue sin arrancar. Rompió a propósito la transacción y las reglas y comprobó que las pruebas lo detectan. **La pantalla no se probó en el navegador.**
-- **Qué hiciste:** Pendiente de mi revisión y de probar la pantalla.
+- **Qué hiciste:** Pendiente de mi revisión y de probar la pantalla. *Seguimiento:* llegó a `main` dentro de la PR #2 (`pieza-5` salía de `pieza-4`). La pantalla sigue sin recorrerse en el navegador.
 - **Decisión y por qué:** Préstamos y devoluciones solo desde Functions con transacción, porque cambian dos documentos a la vez y las reglas no pueden garantizarlo. El teléfono se borra solo si vuelve en óptimas condiciones (como dice la especificación); en los otros casos puede hacer falta contactar con la familia. El equipo queda prestado al registrar, así que no se valida el inicio pero sí que el fin no esté pasado.
 - **Commit(s) relacionados:** de `9e6fcfd` al commit de esta entrada.
 
@@ -282,3 +282,31 @@ Copia la plantilla de abajo para cada entrada, con la más reciente al final.
   - Los puertos de Compose se publican solo en `127.0.0.1`.
   - La semilla sigue negándose a escribir en producción. La carga real se hará con un script aparte, con ensayo previo, que aún no existe.
 - **Commit(s) relacionados:** de `54ff543` al commit de esta entrada.
+
+### 2026-12-10 · Cierre · README final, hallazgos, limpieza y autoevaluación
+
+- **Objetivo:** Dejar el proyecto entendible por otra persona (`guia/05-cierre.md`): README final, `docs/hallazgos.md` con la autoevaluación, lista de limpieza sobre todo el historial y diario completo.
+- **Herramienta:** Claude Code con Claude Sonnet 5.5.
+- **Contexto que le diste:** `guia/05-cierre.md`, `guia/rubrica.md`, `PLAN.md`, `docs/revision-critica.md`, este diario y el historial de Git de todas las ramas.
+- **Prompt:**
+  > P11 · Cierre. Haz el cierre según guia/05-cierre.md: README final (qué es, arrancar emuladores, pruebas, contenedor, decisiones), docs/hallazgos.md (qué hizo bien y mal la IA, los tres errores principales, qué prompts y contexto funcionaron, qué cambiaría, reglas de PLAN.md difíciles o injustas) y una autoevaluación con la rúbrica al final. Comprueba la lista de limpieza (sin datos reales ni secretos en el repo ni en el historial). Commit y push.
+- **Qué devolvió:**
+  - **`README.md`:** inicio rápido, decisiones importantes y mapa del código.
+  - **`docs/hallazgos.md`:** lecciones, los tres errores principales (#2, #7 y #22), cinco reglas de `PLAN.md` con propuesta, autoevaluación por fase y la lista de limpieza.
+  - **Este diario:** el seguimiento de las entradas que decían «pendiente» y los hashes que faltaban.
+- **Qué hubo que corregir:**
+  - En la autoevaluación, el agente puntuó primero con 0,75 la matriz de la Fase 1, diciendo que no respondía qué puede recibir la IA. Al releer `fase1-decision-riesgos.md` vio que sí lo responde y lo subió a 1.
+  - El agente había escrito que «las PR #1 y #2» no tenían descripción. En el historial de `main` solo hay una PR unida (#2), que trajo las piezas 4 y 5 a la vez.
+- **Qué revisaste y qué encontraste:**
+  - **Limpieza:** se revisaron los 68 commits de todas las ramas.
+    - Datos personales: ninguno real. Quedan en el historial `direccion@iesgalileo.es` (un ejemplo de la Fase 4, ya corregido) y el teléfono inventado `699 999 999` (#27).
+    - Secretos: ninguno.
+    - Ficheros sensibles: solo los dos `.env.example`.
+  - **Hueco en `.gitignore`:** el README propone guardar `npm-test.log` en la raíz y no estaba ignorado. Se añadió junto a `.claude/settings.local.json`.
+  - **Contexto del agente:** `GEMINI.md` tenía los comandos de la Fase 2; se puso al día.
+  - **Código:** no cambió en el cierre, así que vale la última ejecución completa (Fase 4: 67/75/10 en local y en Docker).
+- **Qué hiciste:** Pendiente de mi revisión. **Los apartados 4 («qué cambiaría») y 5 (reglas de `PLAN.md`) de `hallazgos.md` y la autoevaluación los propuso el agente: tengo que revisarlos y hacerlos míos.** Hay que unir las PR de `fase3-cierre`, `fase-4` y `cierre`, en ese orden.
+- **Decisión y por qué:**
+  - No se reescribe el historial: lo que queda son datos inventados (un teléfono falso y una dirección de función), no datos de personas. Reescribir ramas ya publicadas rompería las PR abiertas.
+  - La autoevaluación señala como evidencia débil las PR sin descripción y el trabajo concentrado en pocos días, en vez de ocultarlo.
+- **Commit(s) relacionados:** de `9499f52` al commit de esta entrada.

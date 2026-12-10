@@ -86,8 +86,8 @@ Se encontraron pensando en el atacante o en el caso raro, no repitiendo el camin
 3. **Docker desde la Fase 0.** Mailpit no estuvo disponible hasta el final de la Fase 3, y por eso el correo no se
    comprobó de verdad hasta la Fase 4.
 4. **Unir cada pieza con una pull request descrita, en el momento.** Las piezas 1 a 3 se unieron a `main` en local
-   con commits de merge, sin PR. Las PR que hubo se abrieron con el botón de GitHub y sin descripción ni
-   autorrevisión.
+   con commits de merge, sin PR. Las piezas 4 y 5 entraron juntas en la PR #2, creada con el botón de GitHub sin
+   descripción ni autorrevisión.
 5. **Repartir el trabajo en más días.** Casi todo el historial cae entre el 7 y el 10 de diciembre. Se lee bien,
    pero parece un volcado.
 
@@ -147,7 +147,7 @@ Puntuación orientativa del propio alumno con [`guia/rubrica.md`](../guia/rubric
 | Agentes, herramientas y permisos | 0,5 | 0,5 | `docs/agentes.md`. |
 | Documentación y control de versiones | 0,5 | 0,5 | README, este documento y la limpieza del §7. |
 | **Producto** | 5 | **4,75** | |
-| Commits y PR | 2,5 | 1,5 | Commits pequeños con TDD visible. **Falta:** las piezas 1–3 se unieron sin PR y las PR #1 y #2 no tienen descripción ni autorrevisión. |
+| Commits y PR | 2,5 | 1,5 | Commits pequeños con TDD visible. **Falta:** las piezas 1–3 se unieron en local sin PR, y las piezas 4 y 5 entraron en una sola PR (#2), creada con el botón de GitHub sin descripción ni autorrevisión. |
 | Diario | 2,5 | 2,5 | Una entrada por pieza, con prompt, correcciones y commits. |
 | **Evidencia** | 5 | **4** | |
 
