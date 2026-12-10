@@ -18,6 +18,7 @@ Método: **SDD** guiado por `docs/especificacion.md` y **TDD** en reglas de rese
 - Compilar y arrancar emuladores locales: `npm start`
 - Cargar inventario, usuarios y franjas (con emuladores encendidos): `npm run seed`
 - Pruebas (con emuladores apagados): `npm test`
+- Todo en Docker: `docker compose up -d --build` · pruebas dentro: `docker compose run --rm app npm test`
 - Web local (Hosting): `http://127.0.0.1:5000` · Emulator UI: `http://127.0.0.1:4000`
 
 ## Exclusiones y contenido no fiable

@@ -11,7 +11,8 @@ import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/
 import { importarUsuariosCsvEnFirestore } from "../src/inventario/repositorio";
 
 const PROJECT_ID = "demo-reserva-portatiles";
-const MAILPIT = "http://127.0.0.1:8025/api/v1";
+// En Docker Compose Mailpit está en otro contenedor: MAILPIT_API=http://mailpit:8025/api/v1
+const MAILPIT = process.env.MAILPIT_API || "http://127.0.0.1:8025/api/v1";
 
 const admin = initAdmin({ projectId: PROJECT_ID }, "test-acceso-e2e");
 const cliente = initializeApp({ projectId: PROJECT_ID, apiKey: "demo-api-key-solo-emulador" });
@@ -39,7 +40,7 @@ async function codigoRecibido(email: string): Promise<string> {
 describe("Pieza 2 · Acceso de extremo a extremo", () => {
   beforeAll(async () => {
     await fetch(`${MAILPIT}/messages`, { method: "DELETE" }).catch(() => {
-      throw new Error("Mailpit no responde en 127.0.0.1:8025. Arráncalo con: npm run mail");
+      throw new Error(`Mailpit no responde en ${MAILPIT}. Arráncalo con: npm run mail`);
     });
     const csv = fs.readFileSync(path.resolve(__dirname, "../../datos-sinteticos/usuarios.csv"), "utf8");
     await importarUsuariosCsvEnFirestore(adminFirestore(admin), csv, "test");

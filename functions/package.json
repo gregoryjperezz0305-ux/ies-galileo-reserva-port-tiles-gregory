@@ -5,27 +5,28 @@
     "build": "tsc",
     "serve": "npm run build && firebase emulators:start --only functions --project demo-reserva-portatiles",
     "test:unit": "vitest run tests/inventario.csv.test.ts tests/inventario.regresiones.test.ts tests/acceso.codigo.test.ts tests/reservas.reglas.test.ts tests/prestamos.reglas.test.ts tests/uso.reglas.test.ts",
-    "test:emulators": "firebase emulators:exec --only firestore --project demo-reserva-portatiles \"npx vitest run --no-file-parallelism tests/inventario.emulator.test.ts tests/acceso.emulator.test.ts tests/reservas.emulator.test.ts tests/prestamos.emulator.test.ts tests/uso.emulator.test.ts tests/firestore.rules.test.ts\"",
+    "test:emulators": "firebase emulators:exec --only firestore --project demo-reserva-portatiles \"npx vitest run --no-file-parallelism tests/inventario.emulator.test.ts tests/acceso.emulator.test.ts tests/reservas.emulator.test.ts tests/prestamos.emulator.test.ts tests/uso.emulator.test.ts tests/privacidad.emulator.test.ts tests/firestore.rules.test.ts\"",
     "test": "npm run test:unit && npm run test:emulators && npm run test:e2e",
     "seed:inventario": "npm run build && node lib/scripts/semillaInventario.js",
     "test:e2e": "npm run build && firebase emulators:exec --only auth,functions,firestore --project demo-reserva-portatiles \"npx vitest run --no-file-parallelism tests/acceso.e2e.test.ts tests/reservas.e2e.test.ts tests/prestamos.e2e.test.ts tests/uso.e2e.test.ts\""
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "dependencies": {
-    "firebase-admin": "^12.7.0",
-    "firebase-functions": "^6.1.0",
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0",
     "nodemailer": "^10.6.4"
   },
   "devDependencies": {
-    "@firebase/rules-unit-testing": "^3.0.4",
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@types/node": "^22.10.0",
     "@types/nodemailer": "^7.0.12",
-    "firebase": "^10.14.1",
+    "firebase": "^13.5.0",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "private": true
 }

@@ -211,9 +211,9 @@ describe("Pieza 4 · Servicio de préstamos contra Firestore Emulator", () => {
   });
 
   it("los errores no repiten los datos del alumno", async () => {
-    const entrada = prestamo(equiposB[0], { alumnoTelefono: "699 999 999" });
+    const entrada = prestamo(equiposB[0], { alumnoTelefono: "600 000 042" });
     const error = await crearPrestamo(db, COORD, entrada, AHORA).catch((e) => e);
     expect(String(error.message)).not.toContain("Alumno Ficticio");
-    expect(String(error.message)).not.toContain("699");
+    expect(String(error.message)).not.toContain("000 042");
   });
 });

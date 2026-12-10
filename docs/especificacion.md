@@ -78,7 +78,7 @@ Los puntos abiertos o ambiguos en [`PLAN.md`](../PLAN.md) quedan fijados explíc
 ## 3. Modelo de datos en Firestore
 
 - **`usuarios/{uid}`**: `email` (string, único en minúsculas), `nombre` (string), `rol` (`'profesor'|'coordinadora_tic'|'admin'`), `activo` (boolean), `bloqueadoHasta` (timestamp|null), `createdAt` (timestamp), `updatedBy` (string).
-- **`otp_codigos/{emailHash}`** *(solo servidor)*: `email` (string), `codigoHash` (string), `caducaEn` (timestamp), `intentos` (number), `used` (boolean), `createdAt` (timestamp), `ventanaDesde` (timestamp), `envios` (number). El identificador y `codigoHash` son HMAC con `OTP_SECRET`.
+- **`otp_codigos/{emailHash}`** *(solo servidor)*: `codigoHash` (string), `caducaEn` (timestamp), `intentos` (number), `used` (boolean), `createdAt` (timestamp), `ventanaDesde` (timestamp), `envios` (number). El identificador y `codigoHash` son HMAC con `OTP_SECRET`.
 - **`carros/{carroId}`**: `nombre` (string), `modo` (`'reserva'|'prestamo'|'ambos'`), `activo` (boolean), `orden` (number), `updatedAt` (timestamp), `updatedBy` (string).
 - **`portatiles/{portatilId}`**: `carroId` (string), `nombre` (string), `numeroSerie` (string), `numeroEduca` (string), `estado` (`'disponible'|'prestado'|'mantenimiento'`), `notas` (string), `activo` (boolean), `updatedAt` (timestamp), `updatedBy` (string).
 - **`franjas/{franjaId}`**: `turno` (`'manana'|'tarde'`), `etiqueta` (string), `horaInicio` (`'HH:mm'`), `horaFin` (`'HH:mm'`), `reservable` (boolean), `esRecreo` (boolean), `orden` (number).

@@ -16,7 +16,8 @@ import { hoyEnMadrid, sumarUnMes } from "../src/reservas/tiempo";
 
 process.env.FIREBASE_AUTH_EMULATOR_HOST ||= "127.0.0.1:9099";
 const PROJECT_ID = "demo-reserva-portatiles";
-const MAILPIT = "http://127.0.0.1:8025/api/v1";
+// En Docker Compose Mailpit está en otro contenedor: MAILPIT_API=http://mailpit:8025/api/v1
+const MAILPIT = process.env.MAILPIT_API || "http://127.0.0.1:8025/api/v1";
 const leer = (ruta: string) => fs.readFileSync(path.resolve(__dirname, "../..", ruta), "utf8");
 
 const admin = initAdmin({ projectId: PROJECT_ID }, "test-uso-e2e");
@@ -68,7 +69,7 @@ describe("Pieza 5 · Confirmación de reserva de extremo a extremo", () => {
   it("el correo llega a Mailpit una sola vez, con las normas y el texto del usuario escapado", async () => {
     const busqueda = await fetch(`${MAILPIT}/search?query=${encodeURIComponent("to:profesor03@ejemplo.invalid")}`).catch(
       () => {
-        throw new Error("Mailpit no responde en 127.0.0.1:8025. Arráncalo con: npm run mail");
+        throw new Error(`Mailpit no responde en ${MAILPIT}. Arráncalo con: npm run mail`);
       }
     );
     const { messages } = await busqueda.json();

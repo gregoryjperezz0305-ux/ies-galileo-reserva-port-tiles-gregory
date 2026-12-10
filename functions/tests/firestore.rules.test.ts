@@ -6,11 +6,25 @@ import {
   initializeTestEnvironment,
   RulesTestEnvironment
 } from "@firebase/rules-unit-testing";
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from "firebase/firestore";
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  Timestamp,
+  updateDoc,
+  where
+} from "firebase/firestore";
 import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 
 const PROJECT_ID = "demo-reserva-portatiles";
 const RUTA_RULES = path.resolve(__dirname, "../../firestore.rules");
+// Toda escritura desde el navegador lleva su autor y la hora del servidor (RNF3).
+const traza = (uid: string) => ({ updatedBy: uid, updatedAt: serverTimestamp() });
 
 describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
   let testEnv: RulesTestEnvironment;
@@ -124,19 +138,20 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         nombre: "Carro D",
         modo: "prestamo",
         activo: true,
-        orden: 4
+        orden: 4,
+        ...traza("coord-01")
       })
     );
     await assertSucceeds(
-      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento" })
+      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento", ...traza("coord-01") })
     );
 
     // Estado inválido ("reservado" no es estado válido de portátil) o notas > 300
     await assertFails(
-      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { estado: "reservado" })
+      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { estado: "reservado", ...traza("coord-01") })
     );
     await assertFails(
-      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { notas: "x".repeat(301) })
+      updateDoc(doc(coordDb, "portatiles", "A_BIBLIO_1"), { notas: "x".repeat(301), ...traza("coord-01") })
     );
 
     // Puede crear profesor, no puede crear ni editar admin
@@ -145,19 +160,21 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         email: "profesor03@ejemplo.invalid",
         nombre: "Carla",
         rol: "profesor",
-        activo: true
+        activo: true,
+        ...traza("coord-01")
       })
     );
-    await assertSucceeds(updateDoc(doc(coordDb, "usuarios", "prof-01"), { activo: false }));
+    await assertSucceeds(updateDoc(doc(coordDb, "usuarios", "prof-01"), { activo: false, ...traza("coord-01") }));
     await assertFails(
       setDoc(doc(coordDb, "usuarios", "nuevo-admin"), {
         email: "mal@ejemplo.invalid",
         nombre: "Escalada",
         rol: "admin",
-        activo: true
+        activo: true,
+        ...traza("coord-01")
       })
     );
-    await assertFails(updateDoc(doc(coordDb, "usuarios", "admin-01"), { activo: false }));
+    await assertFails(updateDoc(doc(coordDb, "usuarios", "admin-01"), { activo: false, ...traza("coord-01") }));
   });
 
   it("permite al admin gestionar cualquier rol de usuario", async () => {
@@ -167,7 +184,8 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         email: "coord2@ejemplo.invalid",
         nombre: "Coordinadora 2",
         rol: "coordinadora_tic",
-        activo: true
+        activo: true,
+        ...traza("admin-01")
       })
     );
   });
@@ -239,19 +257,90 @@ describe("Pieza 1 · Reglas de seguridad de Firestore", () => {
         activo: true
       });
     });
-    const equipo = { carroId: "A", nombre: "BIBLIO 9", estado: "prestado", notas: "", activo: true };
-    for (const db of [como("coord-01", "coordinadora_tic"), como("admin-01", "admin")]) {
-      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_1"), { estado: "prestado" }));
+    for (const [uid, rol] of [["coord-01", "coordinadora_tic"], ["admin-01", "admin"]]) {
+      const db = como(uid, rol);
+      const t = traza(uid);
+      const equipo = { carroId: "A", nombre: "BIBLIO 9", estado: "prestado", notas: "", activo: true, ...t };
+      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_1"), { estado: "prestado", ...t }));
       await assertFails(setDoc(doc(db, "portatiles", "A_BIBLIO_9"), equipo));
-      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { estado: "disponible" }));
-      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { estado: "mantenimiento" }));
+      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { estado: "disponible", ...t }));
+      await assertFails(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { estado: "mantenimiento", ...t }));
       await assertFails(deleteDoc(doc(db, "portatiles", "A_BIBLIO_2")));
       // Sí puede tocar las notas de un equipo prestado sin cambiar su estado.
-      await assertSucceeds(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { notas: "Cargador aparte" }));
+      await assertSucceeds(updateDoc(doc(db, "portatiles", "A_BIBLIO_2"), { notas: "Cargador aparte", ...t }));
     }
     const coord = como("coord-01", "coordinadora_tic");
-    await assertSucceeds(updateDoc(doc(coord, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento" }));
-    await assertSucceeds(updateDoc(doc(coord, "portatiles", "A_BIBLIO_1"), { estado: "disponible" }));
+    const t = traza("coord-01");
+    await assertSucceeds(updateDoc(doc(coord, "portatiles", "A_BIBLIO_1"), { estado: "mantenimiento", ...t }));
+    await assertSucceeds(updateDoc(doc(coord, "portatiles", "A_BIBLIO_1"), { estado: "disponible", ...t }));
+  });
+
+  it("Fase 4 · el navegador no escribe penalizaciones (bloqueadoHasta)", async () => {
+    const semana = Timestamp.fromMillis(Date.now() + 7 * 86_400_000);
+    for (const [uid, rol] of [["coord-01", "coordinadora_tic"], ["admin-01", "admin"]]) {
+      const db = como(uid, rol);
+      await assertFails(updateDoc(doc(db, "usuarios", "prof-01"), { bloqueadoHasta: semana, ...traza(uid) }));
+      await assertFails(
+        setDoc(doc(db, "usuarios", "prof-09"), {
+          email: "profesor09@ejemplo.invalid",
+          nombre: "Nueva",
+          rol: "profesor",
+          activo: true,
+          bloqueadoHasta: semana,
+          ...traza(uid)
+        })
+      );
+    }
+    // Tampoco quitar un bloqueo ya puesto por el servidor.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), "usuarios", "prof-02"), { bloqueadoHasta: semana });
+    });
+    const coord = como("coord-01", "coordinadora_tic");
+    await assertFails(updateDoc(doc(coord, "usuarios", "prof-02"), { bloqueadoHasta: null, ...traza("coord-01") }));
+    // Sí puede editar el resto de la ficha de alguien bloqueado.
+    await assertSucceeds(updateDoc(doc(coord, "usuarios", "prof-02"), { nombre: "Bruno C.", ...traza("coord-01") }));
+    await assertFails(updateDoc(doc(como("prof-01", "profesor"), "usuarios", "prof-01"), { bloqueadoHasta: null }));
+  });
+
+  it("Fase 4 · cada escritura lleva como autor a quien escribe y la hora del servidor", async () => {
+    const coord = como("coord-01", "coordinadora_tic");
+    const portatil = doc(coord, "portatiles", "A_BIBLIO_1");
+    await assertFails(updateDoc(portatil, { notas: "sin traza" }));
+    await assertFails(updateDoc(portatil, { notas: "otro autor", updatedBy: "admin-01", updatedAt: serverTimestamp() }));
+    // Una hora puesta por el cliente (aquí, la de ayer). Con Timestamp.now() la prueba era inestable:
+    // en el emulador puede coincidir en el mismo milisegundo con request.time.
+    const ayer = Timestamp.fromMillis(Date.now() - 86_400_000);
+    await assertFails(updateDoc(portatil, { notas: "hora del cliente", updatedBy: "coord-01", updatedAt: ayer }));
+    await assertSucceeds(updateDoc(portatil, { notas: "bien", ...traza("coord-01") }));
+    await assertFails(updateDoc(doc(coord, "carros", "A"), { nombre: "Biblio", updatedBy: "x", updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(coord, "usuarios", "prof-01"), { activo: false }));
+  });
+
+  it("Fase 4 · rechaza campos inventados, textos sin límite y correos sin formato", async () => {
+    const coord = como("coord-01", "coordinadora_tic");
+    const t = traza("coord-01");
+    const portatil = doc(coord, "portatiles", "A_BIBLIO_1");
+    await assertFails(updateDoc(portatil, { numeroSerie: "x".repeat(81), ...t }));
+    await assertFails(updateDoc(portatil, { numeroEduca: 12345, ...t }));
+    await assertFails(updateDoc(portatil, { esAdmin: true, ...t }));
+    await assertSucceeds(updateDoc(portatil, { numeroSerie: "x".repeat(80), ...t }));
+    await assertFails(updateDoc(doc(coord, "carros", "A"), { orden: "primero", ...t }));
+    await assertFails(updateDoc(doc(coord, "carros", "A"), { extra: "x", ...t }));
+    const usuario = (cambios: object) =>
+      setDoc(doc(coord, "usuarios", "prof-10"), {
+        email: "profesor10@ejemplo.invalid",
+        nombre: "Diez",
+        rol: "profesor",
+        activo: true,
+        ...t,
+        ...cambios
+      });
+    await assertFails(usuario({ email: "sin-arroba" }));
+    await assertFails(usuario({ email: `${"a".repeat(250)}@ejemplo.invalid` }));
+    await assertFails(usuario({ email: "PROFESOR10@ejemplo.invalid" }));
+    await assertFails(usuario({ nombre: "x".repeat(101) }));
+    await assertFails(usuario({ notas: "campo inventado" }));
+    await assertSucceeds(usuario({}));
   });
 
   it("las reservas, franjas y cerrojos solo los escribe el servidor", async () => {
